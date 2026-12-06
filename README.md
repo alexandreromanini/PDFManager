@@ -39,13 +39,14 @@ Edit, annotate, sign, OCR, translate and compress PDFs: no account, no watermark
 
 | | |
 |---|---|
-| **View and organize** | Tabs, thumbnails, bookmarks, search, continuous or two-page view, presentation mode. Reorder, rotate, delete, extract, crop and insert pages; merge and split PDFs. |
+| **View and organize** | Tabs, thumbnails, bookmarks, search, continuous or two-page view, presentation mode. Reorder, rotate, delete, extract and insert pages; crop them by dragging the edges of a frame, like in a photo app; merge and split PDFs. |
 | **Edit** | Edit existing text in place (keeps the original font when possible), add text, images and links, headers, footers, page numbers and watermarks. True redaction that really removes the content. |
-| **Comment** | Highlight, underline, strike out, sticky notes, free text, shapes, freehand drawing and stamps. |
+| **Comment** | Highlight, underline, strike out, sticky notes, free text, shapes, freehand drawing and stamps, each one click away in its own section of the tools panel. |
 | **Forms** | Fill in forms, and create text fields, checkboxes, lists and signature fields. |
 | **Sign and protect** | Handwritten signature, digital signatures (PAdES, with timestamp) and signature verification; AES-256 password protection and permissions. |
 | **Convert and optimize** | OCR (French and English, built in), file size reduction, PDF to Word, images or text, images and Office documents to PDF, PDF/A archiving, side-by-side comparison of two PDFs. |
 | **Translate** | Translate a whole document with DeepL while keeping its layout: each paragraph and table cell is rewritten in place. 28 languages. |
+| **File and view** | Save as, save a copy, print, document properties, presentation and view rotation, right in the document toolbar; light and dark themes. |
 | **AI assistant** | Summarize a document and ask questions about it, with a small model that runs **offline** on your computer (optional 2.5 GB download). |
 
 See the [user guide](docs/GUIDE.md) (French) for every feature and its known limits.
@@ -54,16 +55,25 @@ See the [user guide](docs/GUIDE.md) (French) for every feature and its known lim
 
 <table>
   <tr>
-    <td><img src="docs/images/dark.png" alt="Dark theme"></td>
+    <td><img src="docs/images/dark.png" alt="Dark theme with the comment tools"></td>
     <td><img src="docs/images/home.png" alt="Home screen with popular tools and recent files"></td>
   </tr>
   <tr>
-    <td align="center">Dark theme</td>
+    <td align="center">Dark theme, with the comment tools</td>
     <td align="center">Home screen: popular tools and recent files</td>
   </tr>
 </table>
 
-<p align="center"><img src="docs/images/translate.png" width="480" alt="Translate dialog"><br>Translating a document with DeepL</p>
+<table>
+  <tr>
+    <td><img src="docs/images/crop.png" alt="Cropping a page by dragging the edges of a frame"></td>
+    <td align="center"><img src="docs/images/translate.png" alt="Translate dialog"></td>
+  </tr>
+  <tr>
+    <td align="center">Crop: drag the edges or corners, then Apply</td>
+    <td align="center">Translating a document with DeepL</td>
+  </tr>
+</table>
 
 ## Download
 
