@@ -2,7 +2,9 @@
 
 Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions [SemVer](https://semver.org/lang/fr/).
 
-## [0.12.0] - 2026-12-06
+## [0.12.1] - 2026-12-07
+
+(La 0.12.0 n'a pas été publiée : un test trop strict sur un arrondi a échoué sous Windows.)
 
 ### Modifié
 - **Recadrer** comme dans une application photo : un cadre couvre la page, on tire ses quatre

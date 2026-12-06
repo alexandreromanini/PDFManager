@@ -82,7 +82,9 @@ def test_crop_by_dragging_edges_resets_search(qtbot, win, sample_pdf):
     qtbot.waitUntil(lambda: tab.search_done, timeout=5000)
     full = tab.doc.page_rect(0)
     win.annotator.set_tool(Tool.CROP)  # comme une application photo : cadre = page entière
-    assert tab.view.crop == (0, full) and tab.view.crop_bar.isVisible()
+    page, frame = tab.view.crop
+    assert page == 0 and tuple(frame) == pytest.approx(tuple(full), abs=0.01)
+    assert tab.view.crop_bar.isVisible()
     drag(qtbot, tab.view, pymupdf.Point(0, 400), pymupdf.Point(50, 400))  # bord gauche
     drag(qtbot, tab.view, pymupdf.Point(full.width, 0), pymupdf.Point(full.width - 50, 60))
     assert tuple(tab.view.crop[1]) == pytest.approx((50, 60, full.width - 50, full.height), abs=1)
