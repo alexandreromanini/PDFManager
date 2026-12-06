@@ -68,7 +68,9 @@ def test_catalog_search_and_tool_pages(qtbot, win, sample_pdf, monkeypatch):
         return [r.text_ for _, rows in shell._groups for r in rows
                 if r.isVisibleTo(r.parentWidget())]
 
-    shell.tool_search.setText("ecran")
+    shell.tool_search.setText("ecran")  # sans accent : « Plein écran », ex-menu « ⋯ »
+    assert shown() == ["Plein écran"]
+    shell.tool_search.setText("zzz")
     assert shown() == []
     shell.tool_search.setText("proteger")  # sans accent : « Protéger »
     assert shown() == ["Protéger par mot de passe"]

@@ -23,11 +23,15 @@ from PySide6.QtGui import (
     QPolygonF,
 )
 from PySide6.QtWidgets import (
+    QCheckBox,
     QFrame,
     QGraphicsItem,
     QGraphicsScene,
     QGraphicsView,
+    QHBoxLayout,
+    QLabel,
     QPlainTextEdit,
+    QPushButton,
     QWidget,
 )
 
@@ -48,6 +52,7 @@ SELECTION_COLOR = QColor(0, 120, 215, 90)
 ANNOT_SELECTION_COLOR = QColor(0, 120, 215)
 REDACT_DRAFT_COLOR = QColor(0, 0, 0, 90)
 FIELD_COLOR = QColor(0, 120, 215, 30)  # champs de formulaire repérables, comme dans Acrobat
+CROP_DIM = QColor(0, 0, 0, 115)  # hors du cadre de recadrage
 HANDLE = 10  # côté de la poignée de redimensionnement, en pixels écran
 
 # (page, échelle en pixels physiques, rotation, version du document)
@@ -112,6 +117,79 @@ def to_qimage(pix: pymupdf.Pixmap) -> QImage:
 def to_qrect(rect: pymupdf.Rect, m: pymupdf.Matrix) -> QRectF:
     r = rect * m
     return QRectF(r.x0, r.y0, r.width, r.height)
+
+
+def crop_mask(q: QRectF, x: float, y: float) -> int:
+    """Recadrage : bords saisis en (x, y) - gauche 1, haut 2, droite 4, bas 8 ; 15 à
+    l'intérieur (déplacer le cadre) ; 0 en dehors. Comme crop_handle (version Rust)."""
+    t = HANDLE
+    if not q.adjusted(-t, -t, t, t).contains(QPointF(x, y)):
+        return 0
+    mask = 0
+    if abs(x - q.left()) <= t and abs(x - q.left()) <= abs(x - q.right()):
+        mask |= 1
+    elif abs(x - q.right()) <= t:
+        mask |= 4
+    if abs(y - q.top()) <= t and abs(y - q.top()) <= abs(y - q.bottom()):
+        mask |= 2
+    elif abs(y - q.bottom()) <= t:
+        mask |= 8
+    return mask or 15
+
+
+def crop_adjust(q: QRectF, mask: int, dx: float, dy: float, w: float, h: float) -> QRectF:
+    """Cadre `q` après un glisser de (dx, dy) sur les bords `mask`, sans sortir de la page
+    (w × h pixels) ni descendre sous 20 pixels de côté."""
+    if mask == 15:
+        return QRectF(max(0.0, min(q.x() + dx, w - q.width())),
+                      max(0.0, min(q.y() + dy, h - q.height())), q.width(), q.height())
+    left, top, right, bottom = q.left(), q.top(), q.right(), q.bottom()
+    if mask & 1:
+        left = max(0.0, min(left + dx, right - 20))
+    if mask & 4:
+        right = min(w, max(right + dx, left + 20))
+    if mask & 2:
+        top = max(0.0, min(top + dy, bottom - 20))
+    if mask & 8:
+        bottom = min(h, max(bottom + dy, top + 20))
+    return QRectF(QPointF(left, top), QPointF(right, bottom))
+
+
+CROP_CURSORS = {1: Qt.CursorShape.SizeHorCursor, 4: Qt.CursorShape.SizeHorCursor,
+                2: Qt.CursorShape.SizeVerCursor, 8: Qt.CursorShape.SizeVerCursor,
+                3: Qt.CursorShape.SizeFDiagCursor, 12: Qt.CursorShape.SizeFDiagCursor,
+                6: Qt.CursorShape.SizeBDiagCursor, 9: Qt.CursorShape.SizeBDiagCursor,
+                15: Qt.CursorShape.SizeAllCursor}
+
+
+class CropBar(QFrame):
+    """Barre du recadrage, en bas de la vue : toutes les pages ? Annuler / Appliquer."""
+
+    def __init__(self, view: PdfView) -> None:
+        super().__init__(view)
+        self.setObjectName("CropBar")
+        self.setFrameShape(QFrame.Shape.StyledPanel)
+        self.setAutoFillBackground(True)
+        lay = QHBoxLayout(self)
+        lay.setContentsMargins(14, 8, 10, 8)
+        lay.setSpacing(10)
+        lay.addWidget(QLabel("Tirez les bords ou les coins pour garder une zone."), 1)
+        self.all_pages = QCheckBox("Toutes les pages")
+        lay.addWidget(self.all_pages)
+        cancel, apply = QPushButton("Annuler"), QPushButton("Appliquer")
+        apply.setObjectName("Primary")
+        cancel.clicked.connect(lambda: view.finish_crop(False))
+        apply.clicked.connect(lambda: view.finish_crop(True))
+        lay.addWidget(cancel)
+        lay.addWidget(apply)
+        self.hide()
+
+    def place(self) -> None:
+        view = self.parentWidget()
+        self.adjustSize()
+        w = min(view.width() - 24, max(self.sizeHint().width(), 560))
+        self.setGeometry((view.width() - w) // 2, view.height() - self.height() - 16, w,
+                         self.height())
 
 
 def _render(task: Task, doc: PdfDocument, key: RenderKey) -> tuple[RenderKey, QImage] | None:
@@ -198,6 +276,7 @@ class PdfView(QGraphicsView):
     image_edited = Signal(int, object, object)  # (page, ImageInfo, nouveau Rect)
     link_activated = Signal(object)  # LinkInfo cliqué avec l'outil Sélection
     field_clicked = Signal(object)  # FieldInfo cliqué avec l'outil Sélection
+    crop_finished = Signal(object)  # None (annulé) ou (page, Rect gardé, toutes les pages)
 
     def __init__(self, doc: PdfDocument, parent: QWidget | None = None) -> None:
         super().__init__(parent)
@@ -226,6 +305,8 @@ class PdfView(QGraphicsView):
         self._words: dict[int, list[text.Word]] = {}
         self.inline: InlineEditor | None = None  # saisie en cours sur la page
         self._fields: dict[int, list[F.FieldInfo]] = {}
+        self.crop: tuple[int, pymupdf.Rect] | None = None  # cadre du recadrage (repère texte)
+        self.crop_bar = CropBar(self)
 
         self.setScene(QGraphicsScene(self))
         self.items_ = [PageItem(self, i) for i in range(doc.page_count)]
@@ -391,6 +472,30 @@ class PdfView(QGraphicsView):
             self.select_annot(None)
         if tool is not Tool.IMAGES:
             self.selected_image = None
+        # recadrage, comme une application photo : le cadre part de la page entière
+        self.crop = (self.current_page, self._full_frame(self.current_page)) \
+            if tool is Tool.CROP else None
+        self.crop_bar.all_pages.setChecked(False)
+        self.crop_bar.setVisible(tool is Tool.CROP)
+        if tool is Tool.CROP:
+            self.crop_bar.place()
+            self.setFocus()
+        self.viewport().update()
+
+    def _full_frame(self, index: int) -> pymupdf.Rect:
+        """La page entière, dans le repère texte (non tourné)."""
+        size = self._display_size(index, self.zoom)
+        inv = ~self.doc.text_matrix(index, self.zoom, self.rotation)
+        return pymupdf.Rect(pymupdf.Point(0, 0) * inv,
+                            pymupdf.Point(size.width(), size.height()) * inv).normalize()
+
+    def finish_crop(self, apply: bool) -> None:
+        """Appliquer (Entrée) ou annuler (Échap) le recadrage en cours."""
+        if self.crop is None:
+            return
+        page, rect = self.crop
+        self.crop_finished.emit((page, rect, self.crop_bar.all_pages.isChecked()) if apply
+                                else None)
 
     def refresh(self, structural: bool = False) -> None:
         """Après une modification du document : rendus à refaire, annotation à revalider.
@@ -525,9 +630,11 @@ class PdfView(QGraphicsView):
             painter.drawRect(r)
             painter.fillRect(QRectF(r.right() - HANDLE / 2, r.bottom() - HANDLE / 2,
                                     HANDLE, HANDLE), ANNOT_SELECTION_COLOR)
-        if (self._drag and self._drag["page"] == i
-                and self._drag["kind"] not in ("move", "img_move", "img_resize", "annot_resize")):
+        if (self._drag and self._drag["page"] == i and self._drag["kind"]
+                not in ("move", "img_move", "img_resize", "annot_resize", "crop")):
             self._paint_draft(painter, m)
+        if self.crop and self.crop[0] == i:
+            self._paint_crop(painter, item, m)
 
     def _annot_preview(self) -> pymupdf.Rect:
         """Cadre de l'annotation sélectionnée, déplacement ou redimensionnement compris."""
@@ -658,6 +765,9 @@ class PdfView(QGraphicsView):
         if self.inline is not None:  # un clic ailleurs valide la saisie en cours
             self.finish_inline()
             return
+        if self.crop is not None and event.button() == Qt.MouseButton.LeftButton:
+            self._crop_press(event.position().toPoint())
+            return
         if self.tool is Tool.HAND or event.button() != Qt.MouseButton.LeftButton:
             super().mousePressEvent(event)
             return
@@ -718,8 +828,74 @@ class PdfView(QGraphicsView):
             self._drag = {"kind": "shape", "page": page, "start": pt, "end": pt}
         self.viewport().update()
 
+    def _crop_local(self, page: int, pos) -> tuple[QPointF, QRectF, pymupdf.Matrix]:
+        """Position de la souris et cadre, en pixels de la page affichée."""
+        m = self.doc.text_matrix(page, self.zoom, self.rotation)
+        return (self.items_[page].mapFromScene(self.mapToScene(pos)),
+                to_qrect(self.crop[1], m), m)
+
+    def _crop_press(self, pos) -> None:
+        """Saisir un bord, un coin ou le cadre ; sur une autre page, le cadre y passe. Les
+        poignées débordent de la page : le cadre courant est testé avant la page visée."""
+        page = self.crop[0]
+        local, q, _ = self._crop_local(page, pos)
+        mask = crop_mask(q, local.x(), local.y())
+        if mask:
+            self._drag = {"kind": "crop", "page": page, "mask": mask, "q": q, "start": local}
+            return
+        hit = self._page_point(pos)
+        if hit and hit[0] != page:
+            self.crop = (hit[0], self._full_frame(hit[0]))
+            self.viewport().update()
+
+    def _crop_move(self, pos) -> None:
+        d = self._drag
+        local, _, m = self._crop_local(d["page"], pos)
+        size = self.items_[d["page"]].size
+        q = crop_adjust(d["q"], d["mask"], local.x() - d["start"].x(),
+                        local.y() - d["start"].y(), size.width(), size.height())
+        inv = ~m
+        corners = pymupdf.Point(q.left(), q.top()) * inv, pymupdf.Point(q.right(), q.bottom()) * inv
+        self.crop = (d["page"], pymupdf.Rect(*corners).normalize())
+        self.viewport().update()
+
+    def _paint_crop(self, painter: QPainter, item: PageItem, m: pymupdf.Matrix) -> None:
+        """Hors du cadre assombri, grille des tiers, bords et coins à tirer."""
+        full, q = item.boundingRect(), to_qrect(self.crop[1], m)
+        for r in (QRectF(full.left(), full.top(), full.width(), q.top() - full.top()),
+                  QRectF(full.left(), q.bottom(), full.width(), full.bottom() - q.bottom()),
+                  QRectF(full.left(), q.top(), q.left() - full.left(), q.height()),
+                  QRectF(q.right(), q.top(), full.right() - q.right(), q.height())):
+            painter.fillRect(r, CROP_DIM)
+        accent = theme.color("accent")
+        grid = QColor(accent)
+        grid.setAlpha(90)
+        painter.setPen(QPen(grid, 1))
+        for k in (1, 2):
+            x, y = q.left() + q.width() * k / 3, q.top() + q.height() * k / 3
+            painter.drawLine(QPointF(x, q.top()), QPointF(x, q.bottom()))
+            painter.drawLine(QPointF(q.left(), y), QPointF(q.right(), y))
+        painter.setPen(QPen(accent, 2))
+        painter.setBrush(Qt.BrushStyle.NoBrush)
+        painter.drawRect(q)
+        painter.setBrush(Qt.GlobalColor.white)
+        for x, y in ((q.left(), q.top()), (q.right(), q.top()), (q.left(), q.bottom()),
+                     (q.right(), q.bottom())):
+            painter.drawRoundedRect(QRectF(x - 7, y - 7, 14, 14), 2, 2)
+        for x, y, w, h in ((q.center().x(), q.top(), 28, 6), (q.center().x(), q.bottom(), 28, 6),
+                           (q.left(), q.center().y(), 6, 28), (q.right(), q.center().y(), 6, 28)):
+            painter.drawRoundedRect(QRectF(x - w / 2, y - h / 2, w, h), 3, 3)
+
     def mouseMoveEvent(self, event) -> None:
         pos = event.position().toPoint()
+        if self._drag and self._drag["kind"] == "crop":
+            self._crop_move(pos)
+            return
+        if self.crop is not None:  # curseur selon le bord ou le coin survolé
+            local, q, _ = self._crop_local(self.crop[0], pos)
+            mask = crop_mask(q, local.x(), local.y())
+            self.viewport().setCursor(CROP_CURSORS.get(mask, Qt.CursorShape.CrossCursor))
+            return
         if self._drag:
             pt = self._to_page(self._drag["page"], pos)
             if self._drag["kind"] == "ink":
@@ -736,6 +912,8 @@ class PdfView(QGraphicsView):
 
     def mouseReleaseEvent(self, event) -> None:
         drag, self._drag = self._drag, None
+        if drag and drag["kind"] == "crop":  # le cadre reste : Appliquer ou Annuler
+            return
         if drag:
             page = drag["page"]
             if drag["kind"] == "ink":
@@ -784,6 +962,8 @@ class PdfView(QGraphicsView):
     def resizeEvent(self, event) -> None:
         self.finish_inline()
         super().resizeEvent(event)
+        if self.crop_bar.isVisible():
+            self.crop_bar.place()
         if self.fit is not FitMode.NONE:
             self._relayout()
 
@@ -802,6 +982,10 @@ class PdfView(QGraphicsView):
 
     def keyPressEvent(self, event) -> None:
         key = event.key()
+        if self.crop is not None and key in (Qt.Key.Key_Escape, Qt.Key.Key_Return,
+                                             Qt.Key.Key_Enter):
+            self.finish_crop(key != Qt.Key.Key_Escape)
+            return
         if key == Qt.Key.Key_Escape:  # abandonne le tracé / la sélection en cours
             self._drag, self.selection, self._sel_start = None, [], None
             self.selected_image = None

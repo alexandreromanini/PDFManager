@@ -2,6 +2,20 @@
 
 Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions [SemVer](https://semver.org/lang/fr/).
 
+## [Non publié]
+
+### Modifié
+- **Recadrer** comme dans une application photo : un cadre couvre la page, on tire ses quatre
+  bords ou ses coins (ou on le déplace), l'extérieur est assombri ; Appliquer (Entrée) ou
+  Annuler (Échap), avec une case « Toutes les pages ».
+- Les commandes du menu « ⋯ » sont visibles : boutons Pivoter l'affichage, Présentation,
+  Imprimer et Propriétés dans la barre du document, flèche à côté d'« Enregistrer » pour
+  Enregistrer sous et Enregistrer une copie, et nouvelle section **Fichier et affichage** du
+  catalogue (plein écran, thème, mises à jour, journaux, à propos…).
+
+### Corrigé
+- Au démarrage, le bouton « Accueil » n'affiche plus de contour de focus sans raison.
+
 ## [0.11.2] - 2026-11-23
 
 ### Modifié

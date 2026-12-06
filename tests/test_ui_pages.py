@@ -1,7 +1,14 @@
 import pymupdf
 import pytest
 from conftest import make_pdf
-from PySide6.QtWidgets import QDialog, QFileDialog, QInputDialog, QMessageBox
+from PySide6.QtCore import Qt
+from PySide6.QtWidgets import (
+    QDialog,
+    QFileDialog,
+    QInputDialog,
+    QMessageBox,
+    QPushButton,
+)
 from test_ui_annotations import _discard_all, drag
 
 from pdfmanager.core import text
@@ -69,19 +76,43 @@ def test_insert_blank_and_dropped_files(qtbot, win, sample_pdf, tmp_path):
     assert labels(tab.doc) == ["1", "2", "3"]
 
 
-def test_crop_by_drawing_resets_search(qtbot, win, sample_pdf, monkeypatch):
-    monkeypatch.setattr(QInputDialog, "getText", lambda *a, **k: ("1-2", True))
+def test_crop_by_dragging_edges_resets_search(qtbot, win, sample_pdf):
     tab = win.open_path(sample_pdf)
     tab.search("renard")
     qtbot.waitUntil(lambda: tab.search_done, timeout=5000)
     full = tab.doc.page_rect(0)
-    win.annotator.set_tool(Tool.CROP)
-    drag(qtbot, tab.view, pymupdf.Point(50, 50), pymupdf.Point(300, 400))
-    assert tab.doc.page_rect(0).width == pytest.approx(250, abs=1)
-    assert tab.doc.page_rect(1).width == pytest.approx(250, abs=1)
-    assert tab.doc.page_rect(2) == full
+    win.annotator.set_tool(Tool.CROP)  # comme une application photo : cadre = page entière
+    assert tab.view.crop == (0, full) and tab.view.crop_bar.isVisible()
+    drag(qtbot, tab.view, pymupdf.Point(0, 400), pymupdf.Point(50, 400))  # bord gauche
+    drag(qtbot, tab.view, pymupdf.Point(full.width, 0), pymupdf.Point(full.width - 50, 60))
+    assert tuple(tab.view.crop[1]) == pytest.approx((50, 60, full.width - 50, full.height), abs=1)
+    qtbot.keyClick(tab.view, Qt.Key.Key_Return)  # Appliquer : cette page seulement
+    assert tab.doc.page_rect(0).width == pytest.approx(full.width - 100, abs=1)
+    assert tab.doc.page_rect(0).height == pytest.approx(full.height - 60, abs=1)
+    assert tab.doc.page_rect(1) == full
     assert tab.view.hits == {} and tab.query == ""  # coordonnées changées : recherche effacée
-    assert win.annotator.tool is Tool.SELECT
+    assert win.annotator.tool is Tool.SELECT and not tab.view.crop_bar.isVisible()
+
+
+def test_crop_all_pages_and_cancel(qtbot, win, sample_pdf):
+    tab = win.open_path(sample_pdf)
+    full = tab.doc.page_rect(0)
+    win.annotator.set_tool(Tool.CROP)
+    drag(qtbot, tab.view, pymupdf.Point(200, 300), pymupdf.Point(200, 300))  # simple clic
+    qtbot.keyClick(tab.view, Qt.Key.Key_Return)  # cadre inchangé : rien
+    assert tab.doc.page_rect(0) == full and not tab.doc.modified
+    win.annotator.set_tool(Tool.CROP)
+    bottom = pymupdf.Point(full.width / 2, full.height)
+    drag(qtbot, tab.view, bottom, pymupdf.Point(full.width / 2, 500))
+    qtbot.keyClick(tab.view, Qt.Key.Key_Escape)  # annulé
+    assert tab.doc.page_rect(0) == full and win.annotator.tool is Tool.SELECT
+    win.annotator.set_tool(Tool.CROP)
+    bottom = pymupdf.Point(full.width / 2, full.height)
+    drag(qtbot, tab.view, bottom, pymupdf.Point(full.width / 2, 500))
+    tab.view.crop_bar.all_pages.setChecked(True)
+    apply = next(b for b in tab.view.crop_bar.findChildren(QPushButton) if b.text() == "Appliquer")
+    apply.click()
+    assert all(tab.doc.page_rect(i).height == pytest.approx(500, abs=1) for i in range(3))
 
 
 def test_header_footer_and_watermark_dialogs(qtbot, win, sample_pdf, monkeypatch):

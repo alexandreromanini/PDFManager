@@ -60,7 +60,9 @@ Panneau d'outils → **Organiser les pages** (ou menu ⋯ → Pages), ou clic dr
 - **Réordonner** : glisser des vignettes. **Insérer** : déposer des PDF ou des images sur les
   vignettes, ou *Insérer une page vierge / un PDF / des images* (avant/après).
 - **Pivoter**, **Supprimer**, **Extraire** (ouvre le nouveau fichier).
-- **Recadrer** : tracer la zone à garder sur la page, puis indiquer les pages concernées.
+- **Recadrer** : un cadre couvre la page ; tirer ses bords ou ses coins (ou le déplacer), comme
+  dans une application photo, puis **Appliquer** (Entrée) ou **Annuler** (Échap). La case
+  « Toutes les pages » l'applique à tout le document ; sinon aux vignettes sélectionnées.
 - **En-tête, pied de page et numérotation** : 6 positions, champs `{n}`, `{total}`, `{date}`,
   `{fichier}`. **Filigrane** : texte, taille, opacité, orientation, couleur.
 - **Fusionner des PDF** (un signet par fichier) et **Scinder** (par plages, toutes les N pages

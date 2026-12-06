@@ -206,6 +206,10 @@ class MainWindow(QMainWindow):
         if geometry := self.settings.value("geometry"):
             self.restoreGeometry(geometry)
         self._sync()
+        # Au démarrage, le focus va à la fenêtre et non au premier bouton (« Accueil ») : son
+        # contour de focus clavier s'affichait sans raison. Tab y mène toujours.
+        self.setFocusPolicy(Qt.FocusPolicy.ClickFocus)
+        self.setFocus()
 
     # ----- construction -------------------------------------------------------------------
 
@@ -339,10 +343,7 @@ class MainWindow(QMainWindow):
         m.addAction("Ouvrir le dossier des journaux", self.open_log_dir)
         m.addAction("Outils externes détectés…", self.tools.external_tools)
         m.addAction("Rechercher les mises à jour…", self.updater.check_now)
-        m.addAction("À propos", lambda: QMessageBox.about(
-            self, "À propos", f"PDFManager {__version__}\nLogiciel libre, licence AGPL-3.0\n"
-            "github.com/alexandreromanini/PDFManager\n\nPySide6, PyMuPDF, pyHanko, pikepdf, "
-            "pdf2docx\nIcônes : Lucide (licence ISC)"))
+        m.addAction("À propos", self.show_about)
 
         # Widgets de la barre du document et de la barre d'application (ui.shell).
         self.page_spin = QSpinBox()
@@ -721,6 +722,12 @@ class MainWindow(QMainWindow):
         for a in self.theme_group.actions():
             a.setChecked(a.data() == name)
         self.shell.sync()
+
+    def show_about(self) -> None:
+        QMessageBox.about(
+            self, "À propos", f"PDFManager {__version__}\nLogiciel libre, licence AGPL-3.0\n"
+            "github.com/alexandreromanini/PDFManager\n\nPySide6, PyMuPDF, pyHanko, pikepdf, "
+            "pdf2docx\nIcônes : Lucide (licence ISC)")
 
     def toggle_theme(self) -> None:
         self.apply_theme("light" if theme.dark else "dark")

@@ -22,6 +22,7 @@ from PySide6.QtWidgets import (
     QHBoxLayout,
     QLabel,
     QLineEdit,
+    QMenu,
     QPushButton,
     QScrollArea,
     QSizePolicy,
@@ -413,8 +414,11 @@ class Shell(QObject):
         sep()
         tool(w.act_rot_left)
         tool(w.act_rot_right)
+        # commandes autrefois seulement dans le menu « ⋯ »
+        tool(w.act_present)
         lay.addStretch(1)
         tool(w.act_print)
+        tool(w.tools.act_properties)
         save = QPushButton("Enregistrer")
         save.setObjectName("Primary")
         save.setFocusPolicy(Qt.FocusPolicy.TabFocus)
@@ -423,6 +427,15 @@ class Shell(QObject):
         w.act_save.changed.connect(lambda: save.setEnabled(w.act_save.isEnabled()))
         lay.addSpacing(6)
         lay.addWidget(save)
+        more = QToolButton()  # Enregistrer sous, une copie
+        more.setIcon(icon("chevron-down"))
+        more.setToolTip("Enregistrer sous, enregistrer une copie")
+        more.setPopupMode(QToolButton.ToolButtonPopupMode.InstantPopup)
+        save_menu = QMenu(more)
+        save_menu.addAction(w.act_save_as)
+        save_menu.addAction(w.act_save_copy)
+        more.setMenu(save_menu)
+        lay.addWidget(more)
         self.doc_bar = bar
         return bar
 
@@ -467,6 +480,28 @@ class Shell(QObject):
             ("Assistant IA", [
                 Entry("assistant", "Résumer, poser des questions", "bot-message-square",
                       run=lambda: self._sidebar("assistant"))]),
+            # ce que le menu « ⋯ » était seul à proposer
+            ("Fichier et affichage", [
+                Entry("save-as", "Enregistrer sous…", "save", run=w.act_save_as.trigger),
+                Entry("save-copy", "Enregistrer une copie…", "file-down",
+                      run=w.act_save_copy.trigger),
+                Entry("print", "Imprimer…", "printer", run=w.act_print.trigger),
+                Entry("properties", "Propriétés du document…", "info",
+                      run=w.tools.act_properties.trigger),
+                Entry("fullscreen", "Plein écran", "maximize", run=w.act_fullscreen.trigger,
+                      needs_doc=False),
+                Entry("present", "Présentation", "presentation", run=w.act_present.trigger),
+                Entry("rotate-view", "Pivoter l'affichage", "rotate-cw",
+                      run=w.act_rot_right.trigger),
+                Entry("theme", "Thème clair ou sombre", "moon", run=w.toggle_theme,
+                      needs_doc=False),
+                Entry("updates", "Rechercher des mises à jour…", "file-down",
+                      run=w.updater.check_now, needs_doc=False),
+                Entry("external", "Outils externes détectés…", "sliders-horizontal",
+                      run=w.tools.external_tools, needs_doc=False),
+                Entry("logs", "Dossier des journaux", "folder-open", run=w.open_log_dir,
+                      needs_doc=False),
+                Entry("about", "À propos", "circle-help", run=w.show_about, needs_doc=False)]),
         ]
 
     def entry(self, key: str) -> Entry:

@@ -5,7 +5,6 @@ from __future__ import annotations
 
 from pathlib import Path
 
-import pymupdf
 from PySide6.QtCore import QObject, Qt, QUrl
 from PySide6.QtGui import QAction, QColor, QDesktopServices
 from PySide6.QtWidgets import (
@@ -345,7 +344,7 @@ class PageOrganizer(QObject):
             lambda t: self.insert_images_dialog(t, t.view.current_page + 1), "image-plus")
         self.menu.addSeparator()
         crop = window.annotator.actions[Tool.CROP]
-        crop.setText("Recadrer (tracer la zone à garder)")
+        crop.setText("Recadrer (tirer les bords de la page)")
         self.menu.addAction(crop)
         self.tab_actions.append(crop)
         act("Annuler le recadrage…", self.reset_crop, "maximize")
@@ -365,8 +364,7 @@ class PageOrganizer(QObject):
         thumbs.pages_moved.connect(lambda pages, to: self.move(tab, pages, to))
         thumbs.files_dropped.connect(lambda paths, at: self.insert_files(tab, paths, at))
         thumbs.customContextMenuRequested.connect(lambda pos: self.context_menu(tab, pos))
-        tab.view.drawn.connect(lambda tool, page, data: tool is Tool.CROP
-                               and self.crop_drawn(tab, page, data))
+        tab.view.crop_finished.connect(lambda data: self.crop_finished(tab, data))
 
     @staticmethod
     def selection(tab) -> list[int]:
@@ -474,16 +472,23 @@ class PageOrganizer(QObject):
             return
         self.window.open_path(target)
 
-    def crop_drawn(self, tab, page: int, data) -> None:
-        start, end = data
-        rect = pymupdf.Rect(start, end).normalize()
+    def crop_finished(self, tab, data) -> None:
+        """Cadre appliqué : à toutes les pages si la case est cochée, sinon aux vignettes
+        sélectionnées qui contiennent la page du cadre, sinon à cette page."""
         self.window.annotator.set_tool(Tool.SELECT)
-        if rect.width < 10 or rect.height < 10:
+        if data is None:
             return
-        pages = ask_pages(self.window, "Recadrer", "Appliquer ce recadrage aux pages :",
-                          tab.doc.page_count, str(page + 1))
-        if pages:
-            tab.apply(P.crop, pages, P.margins_from_rect(tab.doc, page, rect))
+        page, rect, all_pages = data
+        margins = P.margins_from_rect(tab.doc, page, rect)
+        if max(margins) < 0.5:
+            self.window.statusBar().showMessage("Cadre inchangé : rien à recadrer.", 5000)
+            return
+        selected = self.selection(tab)
+        pages = (list(range(tab.doc.page_count)) if all_pages
+                 else selected if page in selected else [page])
+        tab.apply(P.crop, pages, margins)
+        what = f"{len(pages)} pages recadrées" if len(pages) > 1 else "Page recadrée"
+        self.window.statusBar().showMessage(f"{what} (Ctrl+Z pour annuler).", 6000)
 
     def reset_crop(self, tab) -> None:
         pages = ask_pages(self.window, "Annuler le recadrage", "Pages à rétablir en entier :",
