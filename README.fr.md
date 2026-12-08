@@ -5,8 +5,8 @@
 # PDFManager
 
 **Un éditeur PDF gratuit et hors ligne pour Windows.**<br>
-Modifier, commenter, signer, reconnaître le texte (OCR), traduire et alléger vos PDF : sans
-compte, sans filigrane, sans abonnement.
+Modifiez, commentez, signez, passez à l'OCR, traduisez et allégez vos PDF, sans compte
+ni filigrane.
 
 [![Dernière version](https://img.shields.io/github/v/release/alexandreromanini/PDFManager?label=version&color=d93a2b)](https://github.com/alexandreromanini/PDFManager/releases/latest)
 [![Compilation](https://github.com/alexandreromanini/PDFManager/actions/workflows/build-windows.yml/badge.svg)](https://github.com/alexandreromanini/PDFManager/actions/workflows/build-windows.yml)
@@ -14,10 +14,10 @@ compte, sans filigrane, sans abonnement.
 [![Python](https://img.shields.io/badge/python-3.12-3776AB)](docs/DEVELOPMENT.md)
 [![Licence](https://img.shields.io/badge/licence-AGPL--3.0-blue)](LICENSE)
 
-[**Télécharger pour Windows**](https://github.com/alexandreromanini/PDFManager/releases/latest) ·
-[Fonctions](#fonctions) ·
-[Captures](#captures-décran) ·
-[Guide d'utilisation](docs/GUIDE.md) ·
+[**Télécharger pour Windows**](https://github.com/alexandreromanini/PDFManager/releases/latest)&emsp;
+[Fonctions](#fonctions)&emsp;
+[Captures](#captures-décran)&emsp;
+[Guide d'utilisation](docs/GUIDE.md)&emsp;
 [English](README.md)
 
 <img src="docs/images/screenshot.png" width="900" alt="PDFManager affichant un rapport commenté, avec le panneau d'outils à gauche et les vignettes des pages à droite">
@@ -26,15 +26,14 @@ compte, sans filigrane, sans abonnement.
 
 ## Pourquoi PDFManager ?
 
-- **Tout ce qu'on attend d'un éditeur PDF, dans une seule application** : les fonctions
-  courantes d'Acrobat Pro (modification, commentaires, formulaires, signatures, OCR,
-  conversions), gratuites et open source.
-- **Respect de la vie privée** : vos documents sont traités sur votre ordinateur. Rien n'est
+- Les fonctions courantes d'Acrobat Pro (modification, commentaires, formulaires, signatures,
+  OCR, conversions) réunies dans une seule application, gratuite et open source.
+- Vos documents sont traités sur votre ordinateur. Rien n'est
   envoyé en ligne, sauf le texte que vous choisissez de traduire avec DeepL.
-- **Interface Windows 11 moderne**, thèmes clair et sombre, onglets, glisser-déposer,
-  raccourcis clavier.
-- **Modifications sûres** : tout s'annule, les fichiers sont enregistrés sans risque de les
-  corrompre, et un fichier endommagé est réparé à l'ouverture.
+- Une interface dans le style de Windows 11, avec thèmes clair et sombre, onglets,
+  glisser-déposer et raccourcis clavier.
+- Tout s'annule, et les fichiers sont enregistrés sans risque de les corrompre. Un fichier
+  endommagé est même réparé à l'ouverture.
 
 ## Fonctions
 
@@ -46,7 +45,7 @@ compte, sans filigrane, sans abonnement.
 | **Formulaires** | Remplir les formulaires, et créer des champs texte, cases à cocher, listes et champs de signature. |
 | **Signer et protéger** | Signature manuscrite, signature numérique (PAdES, avec horodatage) et vérification des signatures ; protection par mot de passe AES-256 et permissions. |
 | **Convertir et optimiser** | OCR (français et anglais, intégré), réduction de la taille, PDF vers Word, images ou texte, images et documents Office vers PDF, archivage PDF/A, comparaison de deux PDF. |
-| **Traduire** | Traduire tout un document avec DeepL en gardant sa mise en page : chaque paragraphe et chaque cellule de tableau est réécrit à sa place. 28 langues. |
+| **Traduire** | Traduire tout un document avec DeepL en gardant sa mise en page, car chaque paragraphe et chaque cellule de tableau est réécrit à sa place. 28 langues. |
 | **Fichier et affichage** | Enregistrer sous, enregistrer une copie, imprimer, propriétés du document, présentation et rotation de l'affichage, directement dans la barre du document ; thèmes clair et sombre. |
 | **Assistant IA** | Résumer un document et lui poser des questions, avec un petit modèle qui fonctionne **hors ligne** sur votre ordinateur (téléchargement facultatif de 2,5 Go). |
 
@@ -61,7 +60,7 @@ Le [guide d'utilisation](docs/GUIDE.md) détaille chaque fonction et ses limites
   </tr>
   <tr>
     <td align="center">Thème sombre, avec les outils de commentaire</td>
-    <td align="center">Accueil : outils populaires et fichiers récents</td>
+    <td align="center">Accueil avec les outils populaires et les fichiers récents</td>
   </tr>
 </table>
 
@@ -71,7 +70,7 @@ Le [guide d'utilisation](docs/GUIDE.md) détaille chaque fonction et ses limites
     <td align="center"><img src="docs/images/translate.png" alt="Fenêtre de traduction"></td>
   </tr>
   <tr>
-    <td align="center">Recadrer : tirer les bords ou les coins, puis Appliquer</td>
+    <td align="center">Pour recadrer, tirez les bords ou les coins, puis cliquez sur Appliquer</td>
     <td align="center">Traduire un document avec DeepL</td>
   </tr>
 </table>
@@ -81,27 +80,27 @@ Le [guide d'utilisation](docs/GUIDE.md) détaille chaque fonction et ses limites
 1. Téléchargez **`PDFManager-x.y.z-setup.exe`** depuis la
    [dernière version](https://github.com/alexandreromanini/PDFManager/releases/latest).
 2. Lancez-le. Windows peut afficher *« Windows a protégé votre ordinateur »*, car l'installeur
-   n'est pas signé : cliquez sur **Informations complémentaires**, puis **Exécuter quand même**.
+   n'est pas signé. Cliquez alors sur **Informations complémentaires**, puis **Exécuter quand même**.
 3. PDFManager vérifie lui-même les nouvelles versions et se met à jour en un clic.
 
-Configuration : Windows 10 ou 11, 64 bits. Python n'est pas nécessaire : il est inclus dans
-l'installeur. Facultatif : [Ghostscript](https://ghostscript.com/releases/gsdnld.html) pour le
-PDF/A, [LibreOffice](https://fr.libreoffice.org/download/telecharger-libreoffice/) pour convertir
+Il faut Windows 10 ou 11 en 64 bits. Inutile d'installer Python, il est inclus dans
+l'installeur. Si besoin, [Ghostscript](https://ghostscript.com/releases/gsdnld.html) sert pour le
+PDF/A et [LibreOffice](https://fr.libreoffice.org/download/telecharger-libreoffice/) pour convertir
 les documents Office.
 
 ### Deux éditions
 
-PDFManager existe en deux éditions, avec les mêmes fonctions et la même apparence :
+PDFManager existe en deux éditions, avec les mêmes fonctions et la même apparence.
 
 | | PDFManager (ce dépôt) | [PDFManager-rs](https://github.com/alexandreromanini/PDFManager-rs) |
 |---|---|---|
 | Écrit en | Python 3.12, PySide6 (Qt), PyMuPDF | Rust, Slint, MuPDF |
 | Installeur | ~100 Mo | ~16 Mo |
-| Idéal pour | Modifier le code en Python | L'usage quotidien : démarrage plus rapide, plus léger |
+| Idéal pour | Modifier le code en Python | L'usage quotidien, car il démarre plus vite et pèse moins lourd |
 
 ## Vie privée
 
-PDFManager fonctionne hors ligne. Il ne se connecte que pour :
+PDFManager fonctionne hors ligne. Il ne se connecte à Internet que pour
 
 - vérifier les mises à jour sur GitHub ;
 - traduire, quand vous utilisez **Traduire le document** (le texte est envoyé à DeepL) ;
@@ -116,13 +115,13 @@ python3.12 -m venv .venv
 .venv/bin/python -m pytest -q             # tests (environ 200, sans affichage)
 ```
 
-L'installeur Windows est construit par GitHub Actions à chaque version. Voir
-[docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) pour la compilation, la structure du projet et les
-notes techniques.
+L'installeur Windows est construit par GitHub Actions à chaque version.
+[docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) explique la compilation et la structure du projet,
+avec quelques notes techniques.
 
 ## Contribuer
 
-Signalements de bugs, idées et pull requests sont les bienvenus, en français ou en anglais.
+Vous pouvez signaler un bug ou proposer une pull request, en français ou en anglais.
 Lisez d'abord [CONTRIBUTING.md](CONTRIBUTING.md). Pour signaler une faille de sécurité, voir
 [SECURITY.md](SECURITY.md).
 
