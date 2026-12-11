@@ -27,8 +27,7 @@ Edit, annotate, sign, OCR, translate and compress PDFs, with no account and no w
 
 - The everyday features of Acrobat Pro (editing, comments, forms, signatures, OCR, conversions)
   in one app, free and open source.
-- Your documents are processed on your computer. Nothing is uploaded,
-  except the text you choose to translate with DeepL.
+- Your documents are processed on your computer. Nothing is uploaded, except the text you choose to translate with DeepL.
 - A modern Windows 11 look, with light and dark themes, tabs, drag and drop and keyboard shortcuts.
 - Every change can be undone and files are saved atomically. Damaged files are even repaired
   on opening.
