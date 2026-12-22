@@ -191,7 +191,7 @@ def test_external_tools_report(qtbot, win, monkeypatch):
     monkeypatch.setattr(QMessageBox, "information", lambda *a, **k: shown.append(a[2]))
     monkeypatch.setattr(external, "find_libreoffice", lambda: None)
     win.tools.external_tools()
-    assert "eng, fra" in shown[0] and "LibreOffice (Office → PDF) : non détecté" in shown[0]
+    assert "eng, fra" in shown[0] and "LibreOffice (Office → PDF) non détecté" in shown[0]
 
 
 def test_write_failure_shows_message_not_crash(qtbot, win, sample_pdf, tmp_path, monkeypatch):

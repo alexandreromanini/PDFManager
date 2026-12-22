@@ -62,7 +62,7 @@ def check(open_password: str, owner_password: str, allow: set[str]) -> None:
         raise ValueError("Les restrictions exigent un mot de passe des permissions.")
     if restricted and owner_password == open_password:
         raise ValueError("Le mot de passe des permissions doit différer de celui "
-                         "d'ouverture : quiconque ouvre le document lèverait sinon les "
+                         "d'ouverture. Quiconque ouvre le document lèverait sinon les "
                          "restrictions.")
 
 

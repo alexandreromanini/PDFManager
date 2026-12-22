@@ -186,7 +186,7 @@ def translate_pdf(data: bytes, pages: list[int] | None,
     à traduire d'un coup et rend leurs traductions, dans l'ordre."""
     doc = pymupdf.open(stream=data, filetype="pdf")
     if any(a.type[0] == pymupdf.PDF_ANNOT_REDACT for p in doc for a in p.annots()):
-        raise ValueError("Des zones sont marquées pour caviardage : appliquez-les ou "
+        raise ValueError("Des zones sont marquées pour caviardage. Appliquez-les ou "
                          "supprimez-les d'abord.")
     pages = list(pages) if pages else list(range(doc.page_count))
     report = Report()
@@ -262,7 +262,7 @@ def translate_pdf(data: bytes, pages: list[int] | None,
                 report.overflow += 1
                 box.y1 = p.rect.height
                 if not _fits(p, box, text, name, first, SHRINK[-1], passage.align, leading):
-                    raise ValueError(f"Le texte traduit ne tient pas sur la page {i + 1} : "
+                    raise ValueError(f"Le texte traduit ne tient pas sur la page {i + 1}, "
                                      f"« {passage.text} ».")
             report.translated += 1
     for i, rotation in rotations.items():

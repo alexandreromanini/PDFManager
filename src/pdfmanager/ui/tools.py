@@ -32,7 +32,7 @@ from pdfmanager.ui.organize import IMAGE_FILTER, PDF_FILTER, _Dialog, _PagesFiel
 from pdfmanager.ui.workers import run_busy
 
 log = logging.getLogger(__name__)
-SIGNED_WARNING = ("\n\nCe document est signé : le résultat ne contiendra plus de signature "
+SIGNED_WARNING = ("\n\nCe document est signé. Le résultat ne contiendra plus de signature "
                   "valide.")
 
 
@@ -57,14 +57,14 @@ class OcrDialog(_Dialog):
         self.dpi.setSingleStep(50)
         self.dpi.setValue(300)
         self.dpi.setSuffix(" dpi")
-        self.form.addRow("Langue du document :", self.language)
-        self.form.addRow("Pages :", self.pages)
+        self.form.addRow("Langue du document", self.language)
+        self.form.addRow("Pages", self.pages)
         self.form.addRow(self.all_pages)
-        self.form.addRow("Résolution d'analyse :", self.dpi)
+        self.form.addRow("Résolution d'analyse", self.dpi)
         self.layout_.insertWidget(0, QLabel(
-            "Ajoute aux pages scannées un texte invisible, aligné sur l'image : recherche,\n"
+            "Ajoute aux pages scannées un texte invisible, aligné sur l'image. Recherche,\n"
             "sélection et copie deviennent possibles. L'aspect des pages ne change pas."
-            + ("\n\nCe document est signé : la signature restera valide, mais le texte\n"
+            + ("\n\nCe document est signé. La signature restera valide, mais le texte\n"
                "ajouté sera signalé comme une modification postérieure." if signed else "")))
         self.finish()
 
@@ -88,13 +88,13 @@ class TranslateDialog(_Dialog):
         link.setOpenExternalLinks(True)
         self.remember = QCheckBox("Mémoriser la clé sur cet ordinateur")
         self.remember.setChecked(True)
-        self.form.addRow("Traduire en :", self.language)
-        self.form.addRow("Pages :", self.pages)
-        self.form.addRow("Clé DeepL :", self.key)
+        self.form.addRow("Traduire en", self.language)
+        self.form.addRow("Pages", self.pages)
+        self.form.addRow("Clé DeepL", self.key)
         self.form.addRow("", link)
         self.form.addRow(self.remember)
         self.layout_.insertWidget(0, QLabel(
-            "Crée une copie traduite, avec la même mise en page : chaque paragraphe est\n"
+            "Crée une copie traduite, avec la même mise en page. Chaque paragraphe est\n"
             "remplacé à sa place, images et tableaux restent. Le texte est envoyé à DeepL\n"
             "pour être traduit."))
         self.finish()
@@ -147,20 +147,20 @@ class ProtectDialog(_Dialog):
         for key in ("open", "open2", "owner", "owner2"):
             self.fields[key] = QLineEdit()
             self.fields[key].setEchoMode(QLineEdit.EchoMode.Password)
-        self.form.addRow("Mot de passe d'ouverture :", self.fields["open"])
-        self.form.addRow("Confirmation :", self.fields["open2"])
-        self.form.addRow(QLabel("Autoriser, sans le mot de passe des permissions :"))
+        self.form.addRow("Mot de passe d'ouverture", self.fields["open"])
+        self.form.addRow("Confirmation", self.fields["open2"])
+        self.form.addRow(QLabel("Autoriser sans le mot de passe des permissions"))
         self.permissions = {}
         for key, label, _ in security.PERMISSIONS:
             self.permissions[key] = QCheckBox(label)
             self.permissions[key].setChecked(True)
             self.form.addRow(self.permissions[key])
-        self.form.addRow("Mot de passe des permissions :", self.fields["owner"])
-        self.form.addRow("Confirmation :", self.fields["owner2"])
+        self.form.addRow("Mot de passe des permissions", self.fields["owner"])
+        self.form.addRow("Confirmation", self.fields["owner2"])
         self.layout_.insertWidget(0, QLabel(
             "Chiffrement AES-256. Laissez le mot de passe d'ouverture vide pour un document\n"
             "lisible par tous mais restreint. Un mot de passe oublié n'est pas récupérable.\n"
-            "Les restrictions dépendent du logiciel de lecture : elles ne protègent pas\n"
+            "Les restrictions dépendent du logiciel de lecture. Elles ne protègent pas\n"
             "contre un outil qui les ignore."))
         self.finish()
 
@@ -181,9 +181,9 @@ class PropertiesDialog(_Dialog):
         self.edits = {}
         for key, label in security.FIELDS:
             self.edits[key] = QLineEdit(values[key])
-            self.form.addRow(f"{label} :", self.edits[key])
+            self.form.addRow(f"{label}", self.edits[key])
         for label, value in info:
-            self.form.addRow(f"{label} :", QLabel(value))
+            self.form.addRow(f"{label}", QLabel(value))
         self.finish()
 
     def values(self) -> dict[str, str]:
@@ -201,9 +201,9 @@ class ExportImagesDialog(_Dialog):
         self.dpi.setValue(150)
         self.dpi.setSuffix(" dpi")
         self.pages = _PagesField(page_count, "")
-        self.form.addRow("Format :", self.format)
-        self.form.addRow("Résolution :", self.dpi)
-        self.form.addRow("Pages :", self.pages)
+        self.form.addRow("Format", self.format)
+        self.form.addRow("Résolution", self.dpi)
+        self.form.addRow("Pages", self.pages)
         self.finish()
 
     def validate(self) -> None:
@@ -313,7 +313,7 @@ class Tools(QObject):
                          dlg.language.currentData(), dlg.dpi.value())
         tab.changed()
         if done is not None:
-            self._status(f"Texte reconnu sur {done} page(s) sur {len(todo)} : recherche et "
+            self._status(f"Texte reconnu sur {done} page(s) sur {len(todo)}. Recherche et "
                          "sélection possibles (Ctrl+Z pour annuler).")
 
     def compress(self, tab) -> None:
@@ -333,7 +333,7 @@ class Tools(QObject):
             return
         if len(data) >= before:
             QMessageBox.information(self.window, "Réduire la taille",
-                                    f"Aucun gain possible à ce niveau ({size_text(before)}) : "
+                                    f"Aucun gain possible à ce niveau ({size_text(before)}), "
                                     "rien n'a été écrit.")
             return
         if not self._save(target, data):
@@ -342,7 +342,7 @@ class Tools(QObject):
         if QMessageBox.question(
                 self.window, "Réduire la taille",
                 f"{size_text(before)} → {size_text(len(data))} (−{gain} %)\n"
-                f"Copie enregistrée : {target.name}\n\nL'ouvrir ?"
+                f"Copie enregistrée ({target.name}).\n\nL'ouvrir ?"
         ) == QMessageBox.StandardButton.Yes:
             self.window.open_path(target)
 
@@ -369,7 +369,7 @@ class Tools(QObject):
         data, report = result
         if not report.translated:
             QMessageBox.information(self.window, "Traduire", (
-                "Rien n'a pu être traduit : le texte de ces pages est incliné, ou c'est un scan "
+                "Rien n'a pu être traduit. Le texte de ces pages est incliné, ou c'est un scan "
                 "(le texte reconnu par OCR est invisible et ne peut pas être remplacé)."
                 if report.skipped else "Ces pages ne contiennent pas de texte à traduire."))
             return
@@ -377,7 +377,7 @@ class Tools(QObject):
             return
         if QMessageBox.question(
                 self.window, "Traduire",
-                f"{translation_summary(language, report)}.\nCopie enregistrée : {target.name}"
+                f"{translation_summary(language, report)}.\nCopie enregistrée ({target.name})"
                 "\n\nL'ouvrir ?") == QMessageBox.StandardButton.Yes:
             self.window.open_path(target)
 
@@ -390,7 +390,7 @@ class Tools(QObject):
         if dlg.exec() == ProtectDialog.DialogCode.Accepted:
             tab.apply(security.protect, *dlg.values())
             if security.is_protected(tab.doc):
-                self._status("Protection prête : elle s'applique au fichier à "
+                self._status("Protection prête. Elle s'applique au fichier à "
                              "l'enregistrement (Ctrl+S).")
 
     def unprotect(self, tab) -> None:
@@ -400,7 +400,7 @@ class Tools(QObject):
             return
         if not security.has_owner_rights(tab.doc):
             pw, ok = QInputDialog.getText(
-                self.window, "Retirer la protection", "Mot de passe des permissions :",
+                self.window, "Retirer la protection", "Mot de passe des permissions",
                 QLineEdit.EchoMode.Password)
             if not ok:
                 return
@@ -409,7 +409,7 @@ class Tools(QObject):
                                     "Mot de passe des permissions incorrect.")
                 return
         tab.apply(security.unprotect)
-        self._status("Protection retirée : effective à l'enregistrement (Ctrl+S).")
+        self._status("Protection retirée, effective à l'enregistrement (Ctrl+S).")
 
     def properties(self, tab) -> None:
         doc = tab.doc
@@ -453,15 +453,15 @@ class Tools(QObject):
 
     def pdfa(self, tab) -> None:
         gs = external.find_ghostscript()
-        intro = ("Crée une copie au format PDF/A-2b, contrôlée avant d'être enregistrée : "
-                 "si elle ne peut pas être rendue conforme, rien n'est écrit et les écarts "
+        intro = ("Crée une copie au format PDF/A-2b, contrôlée avant d'être enregistrée. Si "
+                 "elle ne peut pas être rendue conforme, rien n'est écrit et les écarts "
                  "sont indiqués.\nLes commentaires non imprimables, le JavaScript et les "
                  "fichiers joints sont retirés." + (SIGNED_WARNING if tab.doc.incremental
                                                     else ""))
         if gs is None:
-            intro += ("\n\nGhostscript n'est pas installé : sans lui, seuls les documents "
+            intro += ("\n\nGhostscript n'est pas installé. Sans lui, seuls les documents "
                       "déjà presque conformes (polices intégrées) aboutissent.\n"
-                      f"Téléchargement : {external.GS_URL}")
+                      f"Téléchargement sur {external.GS_URL}")
         if QMessageBox.question(self.window, "Enregistrer en PDF/A", intro + "\n\nContinuer ?"
                                 ) != QMessageBox.StandardButton.Yes:
             return
@@ -478,9 +478,9 @@ class Tools(QObject):
         pdf, notes = result
         if not self._save(target, pdf):
             return
-        details = ("\n\nGhostscript signale :\n" + "\n".join(notes[:6])) if notes else ""
+        details = ("\n\nRemarques de Ghostscript\n" + "\n".join(notes[:6])) if notes else ""
         QMessageBox.information(self.window, "PDF/A",
-                                f"PDF/A-2b validé et enregistré : {target.name}{details}")
+                                f"PDF/A-2b validé et enregistré dans {target.name}{details}")
         self.window.open_path(target)
 
     # ----- exporter ---------------------------------------------------------------------------
@@ -522,7 +522,7 @@ class Tools(QObject):
             return
         if QMessageBox.question(
                 self.window, "Exporter en Word",
-                f"Document Word enregistré : {target.name}\nLa mise en page est reconstruite "
+                f"Document Word enregistré ({target.name}).\nLa mise en page est reconstruite "
                 "(approximative pour les documents complexes, aucun texte pour une page "
                 "scannée sans OCR).\n\nL'ouvrir ?") == QMessageBox.StandardButton.Yes:
             QDesktopServices.openUrl(QUrl.fromLocalFile(str(target)))
@@ -535,7 +535,7 @@ class Tools(QObject):
             return
         txt = self._run("Extraction du texte…", lambda task: convert.to_text(doc))
         if txt is not None and self._save(target, txt.encode("utf-8")):
-            self._status(f"Texte enregistré : {target}")
+            self._status(f"Texte enregistré dans {target}")
 
     # ----- créer ------------------------------------------------------------------------------
 
@@ -562,9 +562,9 @@ class Tools(QObject):
         soffice = external.find_libreoffice()
         if soffice is None:
             QMessageBox.warning(self.window, "Documents Office",
-                                "LibreOffice n'est pas installé : il est nécessaire pour "
+                                "LibreOffice n'est pas installé. Il est nécessaire pour "
                                 "convertir les documents Office (gratuit).\n"
-                                f"Téléchargement : {external.LO_URL}")
+                                f"Téléchargement sur {external.LO_URL}")
             return
         paths, _ = QFileDialog.getOpenFileNames(self.window, "Documents à convertir", "",
                                                 external.OFFICE_FILTER)
@@ -575,7 +575,7 @@ class Tools(QObject):
         existing = [t.name for t in targets if t.exists()]
         if existing and QMessageBox.question(
                 self.window, "Remplacer ?",
-                "Ces PDF existent déjà à côté des documents :\n" + "\n".join(existing)
+                "Ces PDF existent déjà à côté des documents.\n" + "\n".join(existing)
                 + "\n\nLes remplacer ?") != QMessageBox.StandardButton.Yes:
             return
 
@@ -595,10 +595,10 @@ class Tools(QObject):
         gs, lo = external.find_ghostscript(), external.find_libreoffice()
         models = sorted(p.stem for p in ocr.TESSDATA.glob("*.traineddata"))
         QMessageBox.information(self.window, "Outils externes", "\n\n".join([
-            f"OCR (Tesseract, intégré) : modèles {', '.join(models) or 'ABSENTS'}",
-            f"Ghostscript (PDF/A) : {gs}" if gs else
-            f"Ghostscript (PDF/A) : non détecté - PDF/A limité aux documents presque "
+            f"OCR (Tesseract, intégré), modèles {', '.join(models) or 'ABSENTS'}",
+            f"Ghostscript (PDF/A) trouvé ({gs})" if gs else
+            f"Ghostscript (PDF/A) non détecté, PDF/A limité aux documents presque "
             f"conformes.\n{external.GS_URL}",
-            f"LibreOffice (Office → PDF) : {lo}" if lo else
-            f"LibreOffice (Office → PDF) : non détecté - conversion indisponible.\n"
+            f"LibreOffice (Office → PDF) trouvé ({lo})" if lo else
+            f"LibreOffice (Office → PDF) non détecté, conversion indisponible.\n"
             f"{external.LO_URL}"]))

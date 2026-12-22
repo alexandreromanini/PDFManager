@@ -41,7 +41,7 @@ def _excepthook(exc_type, exc, tb) -> None:
     log.critical("Erreur non gérée", exc_info=(exc_type, exc, tb))
     if QApplication.instance():
         QMessageBox.critical(None, "Erreur inattendue",
-                             f"{exc}\n\nDétails : {data_dir() / 'pdfmanager.log'}")
+                             f"{exc}\n\nDétails dans {data_dir() / 'pdfmanager.log'}")
 
 
 def _selftest_signature(tab, folder: Path) -> None:

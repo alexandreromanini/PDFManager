@@ -78,7 +78,7 @@ def run(task, cmd: list[str], timeout: float = 600) -> str:
         log.seek(0)
         output = log.read().decode("utf-8", "replace")
     if proc.returncode:
-        raise PdfError(f"{Path(cmd[0]).name} a échoué (code {proc.returncode}) :\n"
+        raise PdfError(f"{Path(cmd[0]).name} a échoué (code {proc.returncode})\n"
                        f"{output.strip()[-800:]}")
     return output
 
@@ -104,7 +104,7 @@ def to_pdfa(task, data: bytes, gs: Path | None) -> tuple[bytes, list[str]]:
         if gs:
             raise
         raise PdfError(f"{e}\n\nGhostscript, non détecté, corrige la plupart de ces écarts "
-                       f"(polices, couleurs) : {GS_URL}") from e
+                       f"(polices, couleurs). Téléchargement sur {GS_URL}") from e
 
 
 def office_to_pdf(task, source: Path, soffice: Path) -> bytes:
@@ -116,7 +116,7 @@ def office_to_pdf(task, source: Path, soffice: Path) -> bytes:
         try:
             shutil.copyfile(long_path(source), src)
         except OSError as e:
-            raise PdfError(f"Lecture impossible de « {source.name} » : {e}") from e
+            raise PdfError(f"Lecture impossible de « {source.name} » ({e})") from e
         run(task, [str(soffice), f"-env:UserInstallation={(work / 'profil').as_uri()}",
                    "--headless", "--norestore", "--convert-to", "pdf", "--outdir",
                    str(work), str(src)])

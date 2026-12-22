@@ -57,7 +57,7 @@ class AssistantPanel(QWidget):
         s = QVBoxLayout(self.setup)
         s.setContentsMargins(0, 0, 0, 0)
         info = QLabel("L'assistant résume le document et répond à vos questions. Il "
-                      "fonctionne hors ligne, sur cet ordinateur : le document n'est envoyé "
+                      "fonctionne hors ligne, sur cet ordinateur. Le document n'est envoyé "
                       "nulle part.\n\nIl faut d'abord télécharger son modèle (2,5 Go, une "
                       "seule fois). Prévoir 8 Go de mémoire vive.")
         info.setWordWrap(True)
@@ -76,7 +76,7 @@ class AssistantPanel(QWidget):
         self.view = QTextBrowser()
         self.view.setOpenLinks(False)
         self.view.anchorClicked.connect(self._link)
-        self.view.setPlaceholderText("Résumez le document ou posez une question : la réponse "
+        self.view.setPlaceholderText("Résumez le document ou posez une question. La réponse "
                                      "s'appuie uniquement sur son contenu, pages à l'appui.")
         c.addWidget(self.view, 1)
         self.summary_button = QPushButton("Résumer le document")

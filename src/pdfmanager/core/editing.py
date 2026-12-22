@@ -86,10 +86,10 @@ def text_block_at(doc: PdfDocument, page: int, point: pymupdf.Point) -> TextBloc
                 continue
             first = spans[0]
             if first["font"].split("+")[-1] in type3:
-                raise ValueError("Ce texte utilise une police Type3 (dessinée) : non modifiable.")
+                raise ValueError("Ce texte utilise une police Type3 (dessinée). Non modifiable.")
             rotate = _direction(li["dir"])
             if rotate is None:
-                raise ValueError("Texte incliné : modification non prise en charge.")
+                raise ValueError("Texte incliné. Modification non prise en charge.")
             styles = {(s["font"], round(s["size"], 1), s["color"]) for s in spans}
             invisible = all(s.get("alpha", 255) == 0 for s in spans)  # couche OCR
             # Trait d'union conditionnel (U+00AD) : invisible à la saisie, c'est un « - ».
@@ -235,7 +235,7 @@ def _rewrite(doc: PdfDocument, block: TextBlock, lines: list[str], fontname: str
                 overflow |= line.rotate == 0 and end > block.rect.x1 + 1
         else:  # recomposition du paragraphe dans la largeur du bloc
             if first.rotate != 0:
-                raise ValueError("Paragraphe tourné : gardez le même nombre de lignes.")
+                raise ValueError("Paragraphe tourné. Gardez le même nombre de lignes.")
             leading = (block.lines[1].origin.y - first.origin.y if len(block.lines) > 1
                        else first.size * 1.25)
             box = pymupdf.Rect(block.rect.x0, first.origin.y - first.size * 0.95,
@@ -301,15 +301,15 @@ def edit_block(doc: PdfDocument, block: TextBlock, new_text: str) -> list[str]:
     warnings = []
     if any(block.lines[k].invisible for k in changed):
         block = _from_scan(doc, block, changed)
-        warnings.append("Texte reconnu par OCR : la ligne est effacée de l'image scannée et "
+        warnings.append("Texte reconnu par OCR. La ligne est effacée de l'image scannée et "
                         "réécrite en clair, dans une police standard (aspect différent du "
                         "scan).")
     first = block.lines[changed[0]]
     if any(block.lines[k].mixed for k in changed):
-        warnings.append("Une ligne mêlait plusieurs styles (gras, couleur, taille…) : le "
+        warnings.append("Une ligne mêlait plusieurs styles (gras, couleur, taille…). Le "
                         "style de son premier mot s'applique désormais à toute la ligne.")
     if len(lines) != len(block.lines):
-        warnings.append("Le nombre de lignes a changé : le paragraphe est recomposé "
+        warnings.append("Le nombre de lignes a changé. Le paragraphe est recomposé "
                         "(retours à la ligne et interlignage approximatifs).")
     buffer, status = _original_font(doc, block.page, first.font, new_text)
     sub_name, sub_label = substitute_font(first)
@@ -342,10 +342,10 @@ def edit_block(doc: PdfDocument, block: TextBlock, new_text: str) -> list[str]:
         if label and not same_family:
             why = ("n'est pas intégrée au fichier" if status == "absente"
                    else "n'est intégrée que partiellement")
-            warnings.append(f"La police d'origine « {original} » {why} : remplacée par "
+            warnings.append(f"La police d'origine « {original} » {why}. Elle est remplacée par "
                             f"{label}.")
         if overflow:
-            warnings.append("Le nouveau texte dépasse la place de l'ancien : vérifiez qu'il "
+            warnings.append("Le nouveau texte dépasse la place de l'ancien. Vérifiez qu'il "
                             "ne chevauche pas le contenu voisin.")
         return warnings
     raise ValueError("Ces caractères ne peuvent pas être écrits avec une police standard "
@@ -395,7 +395,7 @@ def _check_single(image: ImageInfo) -> None:
     # Chaque affichage peut porter son propre nom de ressource : impossible de savoir à
     # coup sûr lequel est sous le clic.
     if image.shared:
-        raise ValueError("Cette image est affichée plusieurs fois sur la page : "
+        raise ValueError("Cette image est affichée plusieurs fois sur la page, "
                          "modification non prise en charge.")
 
 
@@ -413,7 +413,7 @@ def delete_image(doc: PdfDocument, page: int, image: ImageInfo) -> int:
 def place_image(doc: PdfDocument, page: int, image: ImageInfo, rect: pymupdf.Rect) -> None:
     """Déplace / redimensionne l'image (même objet image : pas de recompression)."""
     if image.rotated:
-        raise ValueError("Image tournée ou inclinée : déplacement non pris en charge.")
+        raise ValueError("Image tournée ou inclinée. Déplacement non pris en charge.")
     _check_single(image)
     with doc.edit("Déplacer l'image") as d:
         p = d[page]

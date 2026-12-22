@@ -2,6 +2,12 @@
 
 Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions [SemVer](https://semver.org/lang/fr/).
 
+## [0.12.2] - 2026-12-22
+
+### Modifié
+- Textes de l'application plus naturels, sans deux-points, points milieux ni tirets
+  longs. Les heures s'écrivent « 17 h 59 ».
+
 ## [0.12.1] - 2026-12-07
 
 (La 0.12.0 n'a pas été publiée : un test trop strict sur un arrondi a échoué sous Windows.)

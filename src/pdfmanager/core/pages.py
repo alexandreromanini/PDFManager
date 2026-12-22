@@ -34,7 +34,7 @@ def parse_ranges(spec: str, page_count: int) -> list[list[int]]:
             start = int(a) if a.strip() else 1
             end = (int(b) if b.strip() else page_count) if sep else start
         except ValueError:
-            raise ValueError(f"Plage invalide : « {part} » (exemple : 1-3, 5, 8-)") from None
+            raise ValueError(f"Plage invalide « {part} » (par exemple 1-3, 5, 8-)") from None
         if not 1 <= start <= end <= page_count:
             raise ValueError(f"« {part} » sort du document (pages 1 à {page_count}).")
         groups.append(list(range(start - 1, end)))
@@ -113,7 +113,7 @@ def load_image(path: str | Path) -> bytes:
         data = Path(long_path(path.absolute())).read_bytes()
         pymupdf.Pixmap(data)  # vérifie le format avant de toucher au document
     except Exception as e:  # OSError, ou erreurs MuPDF (pas toutes des RuntimeError)
-        raise PdfError(f"Image illisible « {path.name} » :\n{e}") from e
+        raise PdfError(f"Image illisible « {path.name} »\n{e}") from e
     return data
 
 

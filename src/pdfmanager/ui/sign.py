@@ -353,7 +353,7 @@ class DigitalSignDialog(_Dialog):
         self.image.setIconSize(QSize(120, 40))
         if self.image.count() > 1:
             self.image.setCurrentIndex(1)
-        self.tsa = QCheckBox("Horodater auprès de :")
+        self.tsa = QCheckBox("Horodater auprès de")
         self.tsa.setChecked(self.settings.value("sign/tsa_on", "false") == "true")
         self.tsa_url = QLineEdit(self.settings.value("sign/tsa_url", S.DEFAULT_TSA))
         tsa_row = QHBoxLayout()
@@ -361,13 +361,13 @@ class DigitalSignDialog(_Dialog):
         tsa_row.addWidget(self.tsa_url)
         self.preview = QLabel()
         self.preview.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        self.form.addRow("Certificat (.pfx, .p12) :", row)
-        self.form.addRow("Mot de passe :", self.password)
-        self.form.addRow("Motif :", self.reason)
-        self.form.addRow("Lieu :", self.location)
-        self.form.addRow("Image :", self.image)
+        self.form.addRow("Certificat (.pfx, .p12)", row)
+        self.form.addRow("Mot de passe", self.password)
+        self.form.addRow("Motif", self.reason)
+        self.form.addRow("Lieu", self.location)
+        self.form.addRow("Image", self.image)
         self.form.addRow(tsa_row)
-        self.form.addRow("Aperçu :", self.preview)
+        self.form.addRow("Aperçu", self.preview)
         self.layout_.insertWidget(0, QLabel(
             "Le document signé est enregistré dans un nouveau fichier ; les modifications "
             "en cours y sont incluses."))
@@ -515,7 +515,7 @@ class Signer(QObject):
         doc = tab.doc
         if doc.encrypted:
             QMessageBox.warning(self.window, "Signer", "Un document protégé par mot de passe "
-                                "ne peut pas être signé ici : retirez d'abord la protection.")
+                                "ne peut pas être signé ici. Retirez d'abord la protection.")
             return
         screen = rect * doc.text_matrix(page, 1, 0)
         dlg = DigitalSignDialog(self.window, abs(screen.width), abs(screen.height))
@@ -558,7 +558,7 @@ class Signer(QObject):
         tab.overwrite_confirmed = True  # le dialogue d'enregistrement a confirmé
         tab.changed()
         self.window.document_renamed(tab)
-        self.window.statusBar().showMessage(f"Document signé : {target}", 8000)
+        self.window.statusBar().showMessage(f"Document signé, enregistré dans {target}", 8000)
         tab.sidebar.setCurrentWidget(tab.sidebar.signatures)
         self.verify(tab)
 
@@ -577,7 +577,7 @@ class Signer(QObject):
         if not shiboken6.isValid(tab):  # onglet fermé entre-temps
             return
         if error:
-            tab.sidebar.signatures.show_message(f"Vérification impossible : {error}")
+            tab.sidebar.signatures.show_message(f"Vérification impossible ({error})")
             return
         note = "État avec les modifications non enregistrées." if modified else ""
         tab.sidebar.signatures.show_statuses(statuses, note)

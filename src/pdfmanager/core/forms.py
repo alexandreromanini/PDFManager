@@ -154,6 +154,6 @@ def delete_field(doc: PdfDocument, page: int, xref: int) -> None:
         p = d[page]
         w = _load(p, xref)
         if w.is_signed:
-            raise ValueError("Une signature apposée ne se supprime pas : elle atteste le "
+            raise ValueError("Une signature apposée ne se supprime pas. Elle atteste le "
                              "contenu du document.")
         p.delete_widget(w)

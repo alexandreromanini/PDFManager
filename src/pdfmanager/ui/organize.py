@@ -41,7 +41,7 @@ from pdfmanager.ui.viewer import Tool
 PDF_FILTER = "Documents PDF (*.pdf)"
 IMAGE_FILTER = "Images (*.png *.jpg *.jpeg *.tif *.tiff *.bmp *.gif *.webp)"
 IMAGE_EXT = {".png", ".jpg", ".jpeg", ".tif", ".tiff", ".bmp", ".gif", ".webp"}
-RANGE_HELP = "Exemples : 1-3, 5, 8-  (vide = toutes les pages)"
+RANGE_HELP = "Par exemple 1-3, 5, 8-  (vide = toutes les pages)"
 
 
 def ask_target(parent: QWidget, title: str, default: Path, file_filter: str = PDF_FILTER,
@@ -131,7 +131,7 @@ class HeaderFooterDialog(_Dialog):
                 grid.addWidget(self.fields[prefix + suffix], row, col)
         self.layout_.insertLayout(0, grid)
         self.layout_.insertWidget(1, QLabel(
-            "Champs : {n} numéro de page, {total} dernier numéro, {date}, {fichier}"))
+            "Champs {n} (numéro de page), {total} (dernier numéro), {date} et {fichier}"))
         preset = QPushButton("Numéroter « Page {n} / {total} » en bas au centre")
         preset.clicked.connect(lambda: self.fields["bc"].setText("Page {n} / {total}"))
         self.layout_.insertWidget(2, preset)
@@ -147,10 +147,10 @@ class HeaderFooterDialog(_Dialog):
         self.start.setRange(0, 999999)
         self.start.setValue(1)
         self.pages = _PagesField(page_count, default_pages)
-        self.form.addRow("Taille du texte :", self.fontsize)
-        self.form.addRow("Marge :", self.margin)
-        self.form.addRow("Numéro de la première page :", self.start)
-        self.form.addRow("Pages :", self.pages)
+        self.form.addRow("Taille du texte", self.fontsize)
+        self.form.addRow("Marge", self.margin)
+        self.form.addRow("Numéro de la première page", self.start)
+        self.form.addRow("Pages", self.pages)
         self.finish()
 
     def validate(self) -> None:
@@ -185,12 +185,12 @@ class WatermarkDialog(_Dialog):
         self.color_button = QPushButton("Couleur…")
         self.color_button.clicked.connect(self._pick_color)
         self.pages = _PagesField(page_count, "")
-        self.form.addRow("Texte :", self.text)
-        self.form.addRow("Taille maximale :", self.fontsize)
-        self.form.addRow("Opacité :", self.opacity)
-        self.form.addRow("Orientation :", self.angle)
-        self.form.addRow("Couleur :", self.color_button)
-        self.form.addRow("Pages :", self.pages)
+        self.form.addRow("Texte", self.text)
+        self.form.addRow("Taille maximale", self.fontsize)
+        self.form.addRow("Opacité", self.opacity)
+        self.form.addRow("Orientation", self.angle)
+        self.form.addRow("Couleur", self.color_button)
+        self.form.addRow("Pages", self.pages)
         self._show_color()
         self.finish()
 
@@ -232,7 +232,7 @@ class MergeDialog(_Dialog):
             b = QPushButton(label)
             b.clicked.connect(slot)
             buttons.addWidget(b)
-        self.layout_.insertWidget(0, QLabel("Ordre de fusion (glisser pour réordonner) :"))
+        self.layout_.insertWidget(0, QLabel("Ordre de fusion (glisser pour réordonner)"))
         self.layout_.insertWidget(1, self.list)
         self.layout_.insertLayout(2, buttons)
         self.resize(560, 360)
@@ -273,10 +273,10 @@ class SplitDialog(_Dialog):
         super().__init__(parent, "Scinder le document")
         self.doc = doc
         self.mode = QButtonGroup(self)
-        self.by_ranges = QRadioButton("Selon des plages (une par fichier) :")
+        self.by_ranges = QRadioButton("Selon des plages (une par fichier)")
         self.ranges = QLineEdit()
         self.ranges.setPlaceholderText("ex. 1-3, 4-10, 11-")
-        self.by_count = QRadioButton("Toutes les N pages :")
+        self.by_count = QRadioButton("Toutes les N pages")
         self.count = QSpinBox()
         self.count.setRange(1, max(1, doc.page_count))
         self.by_bookmarks = QRadioButton("Selon les signets de premier niveau")
@@ -293,7 +293,7 @@ class SplitDialog(_Dialog):
         row = QHBoxLayout()
         row.addWidget(self.folder)
         row.addWidget(browse)
-        self.form.addRow("Dossier de destination :", row)
+        self.form.addRow("Dossier de destination", row)
         self.finish()
 
     def _browse(self) -> None:
@@ -310,7 +310,7 @@ class SplitDialog(_Dialog):
         mode = self.mode.checkedId()
         if mode == 0:
             if not self.ranges.text().strip():
-                raise ValueError("Indiquez les plages, par exemple : 1-3, 4-10, 11-")
+                raise ValueError("Indiquez les plages, par exemple 1-3, 4-10, 11-")
             return [(None, g) for g in P.parse_ranges(self.ranges.text(), self.doc.page_count)]
         if mode == 1:
             return [(None, g) for g in P.split_every(self.doc.page_count, self.count.value())]
@@ -401,7 +401,7 @@ class PageOrganizer(QObject):
         n = len(pages)
         if n >= tab.doc.page_count:  # refusé avant de demander confirmation
             QMessageBox.information(self.window, "Supprimer des pages",
-                                    "Un PDF doit garder au moins une page : sélectionnez "
+                                    "Un PDF doit garder au moins une page. Sélectionnez "
                                     "seulement les pages à retirer.")
             return
         if QMessageBox.question(
@@ -456,7 +456,7 @@ class PageOrganizer(QObject):
 
     def extract(self, tab) -> None:
         doc = tab.doc
-        pages = ask_pages(self.window, "Extraire des pages", "Pages à extraire :",
+        pages = ask_pages(self.window, "Extraire des pages", "Pages à extraire",
                           doc.page_count, P.format_pages(self.selection(tab)))
         if not pages:
             return
@@ -481,7 +481,7 @@ class PageOrganizer(QObject):
         page, rect, all_pages = data
         margins = P.margins_from_rect(tab.doc, page, rect)
         if max(margins) < 0.5:
-            self.window.statusBar().showMessage("Cadre inchangé : rien à recadrer.", 5000)
+            self.window.statusBar().showMessage("Cadre inchangé. Rien à recadrer.", 5000)
             return
         selected = self.selection(tab)
         pages = (list(range(tab.doc.page_count)) if all_pages
@@ -491,7 +491,7 @@ class PageOrganizer(QObject):
         self.window.statusBar().showMessage(f"{what} (Ctrl+Z pour annuler).", 6000)
 
     def reset_crop(self, tab) -> None:
-        pages = ask_pages(self.window, "Annuler le recadrage", "Pages à rétablir en entier :",
+        pages = ask_pages(self.window, "Annuler le recadrage", "Pages à rétablir en entier",
                           tab.doc.page_count, P.format_pages(self.selection(tab)))
         if pages:
             tab.apply(P.reset_crop, pages)

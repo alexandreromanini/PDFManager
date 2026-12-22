@@ -82,7 +82,7 @@ class PdfDocument:
             with open(long_path(self.path), "rb") as f:
                 data = f.read()
         except OSError as e:
-            raise PdfError(f"Impossible d'ouvrir « {self.path.name} » : {reason(e)}.") from e
+            raise PdfError(f"Impossible d'ouvrir « {self.path.name} » ({reason(e)}).") from e
         # repaired : fichier endommagé, reconstruit en mémoire (enregistrer pour le garder)
         self.doc, self.repaired = _open_repairing(data, self.path.name)
         self.version = 0  # incrémenté à chaque modification : invalide les rendus en cache
@@ -368,7 +368,7 @@ def _open_repairing(data: bytes, name: str) -> tuple[pymupdf.Document, bool]:
             return pymupdf.open(stream=out.getvalue(), filetype="pdf"), True
         except Exception:
             # détail technique de MuPDF (« Failed to open stream ») : dans le journal seulement
-            raise PdfError(f"Impossible d'ouvrir « {name} » : ce n'est pas un PDF valide, ou il "
+            raise PdfError(f"Impossible d'ouvrir « {name} ». Ce n'est pas un PDF valide, ou il "
                            "est trop endommagé pour être réparé.") from first
 
 
@@ -426,5 +426,5 @@ def write_atomic(target: str | os.PathLike[str], produce: Callable[[], bytes]) -
 
 def _write_error(e: OSError, target: Path) -> OSError:
     """OSError au message présentable : les interfaces affichent str(e) telle quelle."""
-    return OSError(f"Impossible d'enregistrer « {target.name} » dans « {target.parent} » : "
+    return OSError(f"Impossible d'enregistrer « {target.name} » dans « {target.parent} », "
                    f"{reason(e)}.")

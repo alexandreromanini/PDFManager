@@ -39,7 +39,7 @@ def _hits(words) -> dict:
 class ComparisonWindow(QWidget):
     def __init__(self, old: PdfDocument, new: PdfDocument, changes: list[Change]) -> None:
         super().__init__()
-        self.setWindowTitle(f"Comparaison : {old.path.name} ↔ {new.path.name}")
+        self.setWindowTitle(f"Comparaison de {old.path.name} et {new.path.name}")
         self.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)
         self.resize(1400, 900)
         self.changes = changes
@@ -50,7 +50,7 @@ class ComparisonWindow(QWidget):
                       "removed": f"− « {_short(c.old_text)} »",
                       "changed": f"« {_short(c.old_text, 28)} » → « {_short(c.new_text, 28)} »"}
             item = QListWidgetItem(f"{LABELS[c.kind]}, page {page}\n    {detail[c.kind]}")
-            item.setToolTip(f"Avant : {c.old_text}\nAprès : {c.new_text}")
+            item.setToolTip(f"Avant « {c.old_text} »\nAprès « {c.new_text} »")
             self.list.addItem(item)
         self.list.currentRowChanged.connect(self.show_change)
         self.old_view, self.new_view = PdfView(old), PdfView(new)
@@ -72,7 +72,7 @@ class ComparisonWindow(QWidget):
         splitter.setSizes([300, 550, 550])
         layout = QVBoxLayout(self)
         layout.addWidget(splitter, 1)
-        layout.addWidget(QLabel("Comparaison du texte uniquement : images, mise en page et "
+        layout.addWidget(QLabel("Comparaison du texte uniquement. Images, mise en page et "
                                 "commentaires ne sont pas comparés."))
 
     @staticmethod

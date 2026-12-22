@@ -31,8 +31,8 @@ from pdfmanager.ui.icons import icon
 from pdfmanager.ui.organize import IMAGE_FILTER, _Dialog
 from pdfmanager.ui.viewer import EDIT_TOOLS, Tool
 
-LINK_PROMPT = "Lien vers :\n(adresse web, adresse e-mail ou numéro de page de ce document)"
-SIGNED_WARNING = ("\n\nCe document est signé : l'enregistrement réécrira entièrement le fichier "
+LINK_PROMPT = "Lien vers\n(adresse web, adresse e-mail ou numéro de page de ce document)"
+SIGNED_WARNING = ("\n\nCe document est signé. L'enregistrement réécrira entièrement le fichier "
                   "et les signatures deviendront INVALIDES (sinon l'information retirée "
                   "resterait lisible dans la version signée, conservée dans le fichier).")
 
@@ -82,7 +82,7 @@ class CleanDialog(_Dialog):
 
     def __init__(self, parent) -> None:
         super().__init__(parent, "Nettoyer le document")
-        self.layout_.insertWidget(0, QLabel("Informations à supprimer :"))
+        self.layout_.insertWidget(0, QLabel("Informations à supprimer"))
         self.boxes = {}
         for key, label, default in self.OPTIONS:
             self.boxes[key] = QCheckBox(label)
@@ -329,7 +329,7 @@ class Editor(QObject):
         elif link.uri and QUrl(link.uri).scheme().lower() not in SAFE_SCHEMES:
             # file:, protocoles d'applications… : un PDF piégé pourrait lancer un programme.
             QMessageBox.warning(self.window, "Lien non ouvert",
-                                f"Ce lien n'est pas une adresse web ni une adresse e-mail : "
+                                f"Ce lien n'est pas une adresse web ni une adresse e-mail, "
                                 f"PDFManager ne l'ouvre pas, par sécurité.\n\n{link.uri}")
         elif link.uri and QMessageBox.question(  # un lien peut mener n'importe où
                 self.window, "Ouvrir le lien", f"Ouvrir {link.uri} ?"
@@ -340,12 +340,12 @@ class Editor(QObject):
 
     def redact_text(self, tab) -> None:
         query, ok = QInputDialog.getText(self.window, "Rechercher et caviarder",
-                                         "Texte à caviarder partout dans le document :")
+                                         "Texte à caviarder partout dans le document")
         if not ok or not query.strip():
             return
         n = tab.apply(E.mark_text, query)
         self.window.statusBar().showMessage(
-            f"{n} occurrence(s) marquée(s) : vérifiez-les, puis « Appliquer les caviardages »."
+            f"{n} occurrence(s) marquée(s). Vérifiez-les, puis « Appliquer les caviardages »."
             if n else f"« {query} » introuvable (texte d'une image ? OCR d'abord).", 8000)
 
     def apply_redactions(self, tab) -> None:

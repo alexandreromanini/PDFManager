@@ -67,11 +67,11 @@ def parse_response(reply: dict, expected: int) -> list[str]:
 
 def status_message(code: int) -> str:
     if code == 403:
-        return "Clé DeepL refusée : vérifiez-la (compte DeepL, rubrique « Clés d'API »)."
+        return "Clé DeepL refusée. Vérifiez-la (compte DeepL, rubrique « Clés d'API »)."
     if code == 456:
         return "Quota DeepL du mois épuisé (500 000 caractères avec une clé gratuite)."
     if code in (429, 529):
-        return "DeepL reçoit trop de demandes : réessayez dans quelques minutes."
+        return "DeepL reçoit trop de demandes. Réessayez dans quelques minutes."
     return f"DeepL a répondu par une erreur ({code})."
 
 
@@ -105,7 +105,7 @@ def translate(key: str, texts: list[str], target: str,
                 raise DeepLError(status_message(e.code)) from None
             except (URLError, OSError) as e:
                 reason = getattr(e, "reason", e)
-                raise DeepLError(f"Impossible de joindre DeepL ({reason}) : vérifiez la "
+                raise DeepLError(f"Impossible de joindre DeepL ({reason}). Vérifiez la "
                                  "connexion Internet.") from None
         out.extend(parse_response(reply, b - a))
         progress(b, len(texts))

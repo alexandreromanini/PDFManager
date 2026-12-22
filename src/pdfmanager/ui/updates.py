@@ -60,7 +60,7 @@ class Updater(QObject):
     def offer(self, release: updates.Release) -> None:
         if not getattr(sys, "frozen", False):  # lancé depuis les sources : rien à installer
             QMessageBox.information(self.window, "Mise à jour disponible",
-                                    f"La version {release.version} est publiée :\n{RELEASES_URL}")
+                                    f"La version {release.version} est publiée.\n{RELEASES_URL}")
             return
         box = QMessageBox(QMessageBox.Icon.Information, "Mise à jour disponible",
                           f"La version {release.version} de PDFManager est disponible "

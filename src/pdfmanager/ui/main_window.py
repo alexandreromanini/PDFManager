@@ -482,12 +482,12 @@ class MainWindow(QMainWindow):
         if doc.repaired:
             log.warning("Fichier endommagé, réparé en mémoire : %s", path)
             self.statusBar().showMessage(
-                f"« {path.name} » était endommagé : réparé en mémoire. Enregistrez pour "
+                f"« {path.name} » était endommagé, il a été réparé en mémoire. Enregistrez pour "
                 "conserver la version réparée.", 15000)
         return tab
 
     def _ask_password(self, doc: PdfDocument) -> bool:
-        prompt = f"« {doc.path.name} » est protégé par un mot de passe :"
+        prompt = f"« {doc.path.name} » est protégé par un mot de passe."
         for _ in range(3):
             pw, ok = QInputDialog.getText(self, "Mot de passe", prompt,
                                           QLineEdit.EchoMode.Password)
@@ -495,7 +495,7 @@ class MainWindow(QMainWindow):
                 return False
             if doc.unlock(pw):
                 return True
-            prompt = "Mot de passe incorrect. Réessayez :"
+            prompt = "Mot de passe incorrect. Réessayez."
         QMessageBox.warning(self, "Mot de passe", "Trois essais infructueux.")
         return False
 
@@ -569,7 +569,7 @@ class MainWindow(QMainWindow):
             QMessageBox.critical(self, "Enregistrement impossible", str(e))
             return False
         log.info("Enregistré : %s", tab.doc.path)
-        self.statusBar().showMessage(f"Enregistré : {tab.doc.path}", 5000)
+        self.statusBar().showMessage(f"Enregistré dans {tab.doc.path}", 5000)
         self._sync()
         return True
 
@@ -596,7 +596,7 @@ class MainWindow(QMainWindow):
             log.exception("Échec d'enregistrement vers %s", target)
             QMessageBox.critical(self, "Enregistrement impossible", str(e))
             return
-        self.statusBar().showMessage(f"Copie enregistrée : {target}", 5000)
+        self.statusBar().showMessage(f"Copie enregistrée dans {target}", 5000)
 
     def _add_recent(self, path: Path) -> None:
         recent = [p for p in self.settings.value("recent", [], type=list) if p != str(path)]
@@ -727,7 +727,7 @@ class MainWindow(QMainWindow):
         QMessageBox.about(
             self, "À propos", f"PDFManager {__version__}\nLogiciel libre, licence AGPL-3.0\n"
             "github.com/alexandreromanini/PDFManager\n\nPySide6, PyMuPDF, pyHanko, pikepdf, "
-            "pdf2docx\nIcônes : Lucide (licence ISC)")
+            "pdf2docx\nIcônes Lucide (licence ISC)")
 
     def toggle_theme(self) -> None:
         self.apply_theme("light" if theme.dark else "dark")
@@ -752,8 +752,8 @@ class MainWindow(QMainWindow):
         if others:
             self.statusBar().showMessage(
                 f"Seuls les PDF s'ouvrent ici ({', '.join(others[:3])} ignoré"
-                f"{'s' if len(others) > 1 else ''}). Images : « Créer un PDF » ou dépôt sur "
-                "les vignettes d'un document.", 8000)
+                f"{'s' if len(others) > 1 else ''}). Pour les images, « Créer un PDF » "
+                "ou dépôt sur les vignettes d'un document.", 8000)
 
     def closeEvent(self, event) -> None:
         for i in range(self.tabs.count()):

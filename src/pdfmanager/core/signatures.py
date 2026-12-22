@@ -46,7 +46,7 @@ def transparent_white(data: bytes, threshold: int = 200) -> bytes:
     try:
         pix = pymupdf.Pixmap(data)
     except Exception as e:
-        raise PdfError(f"Image illisible : {e}") from e
+        raise PdfError(f"Image illisible ({e})") from e
     if pix.colorspace is None or pix.colorspace.n != 3 or pix.alpha:
         pix = pymupdf.Pixmap(pymupdf.csRGB, pix)  # ponytail: alpha d'origine écrasé
         if pix.alpha:
@@ -68,7 +68,7 @@ def load_signer(path: str | Path, password: str) -> signers.SimpleSigner:
     try:
         data = Path(long_path(path)).read_bytes()
     except OSError as e:
-        raise PdfError(f"Certificat illisible : {e}") from e
+        raise PdfError(f"Certificat illisible ({e})") from e
     try:
         return signers.SimpleSigner.load_pkcs12_data(data, (), password.encode() or None)
     except ValueError as e:
@@ -109,8 +109,8 @@ def appearance(width: float, height: float, rotation: int, lines: list[str],
 def appearance_lines(name: str, when: datetime, reason: str = "",
                      location: str = "") -> list[str]:
     lines = [f"Signé numériquement par<br><b>{html.escape(name)}</b>",
-             f"Date : {when:%d/%m/%Y %H:%M}"]
-    lines += [f"{label} : {html.escape(v)}" for label, v in (("Motif", reason),
+             f"Le {when:%d/%m/%Y à %H h %M}"]
+    lines += [f"{label} {html.escape(v)}" for label, v in (("Motif", reason),
                                                              ("Lieu", location)) if v]
     return lines
 
@@ -123,7 +123,7 @@ def sign(data: bytes, field: str, signer: signers.SimpleSigner, *,
     if pymupdf.open("pdf", data).needs_pass:
         # MuPDF écrit le dictionnaire de chiffrement en ligne dans le trailer ; pyHanko
         # exige un objet séparé et refuse le fichier.
-        raise PdfError("Un document protégé par mot de passe ne peut pas être signé ici : "
+        raise PdfError("Un document protégé par mot de passe ne peut pas être signé ici, "
                        "retirez d'abord la protection, puis signez.")
     writer = IncrementalPdfFileWriter(io.BytesIO(data))
     meta = signers.PdfSignatureMetadata(field_name=field, reason=reason or None,
@@ -141,7 +141,7 @@ def sign(data: bytes, field: str, signer: signers.SimpleSigner, *,
                 .sign_pdf(writer, existing_fields_only=True, output=out)
     except Exception as e:
         hint = f"\n\nLe serveur d'horodatage {tsa} est-il joignable ?" if stamper else ""
-        raise PdfError(f"Signature impossible : {e}{hint}") from e
+        raise PdfError(f"Signature impossible ({e}){hint}") from e
     return out.getvalue()
 
 
@@ -152,7 +152,7 @@ MODIFICATIONS = {
     ModificationLevel.LTA_UPDATES: "données de validation ajoutées depuis (autorisé)",
     ModificationLevel.FORM_FILLING: "formulaire rempli ou signé depuis (autorisé)",
     ModificationLevel.ANNOTATIONS: "commentaires ajoutés depuis (autorisé)",
-    ModificationLevel.OTHER: "modifié depuis la signature : contrôlez la version signée",
+    ModificationLevel.OTHER: "modifié depuis la signature. Contrôlez la version signée",
 }
 
 
@@ -190,19 +190,19 @@ class SignatureStatus:
         return "Signature valide"
 
     def details(self) -> list[str]:
-        out = [f"Signataire : {self.signer}"]
+        out = [f"Signé par {self.signer}"]
         if not self.intact:
             out.append(self.error or "Le contenu signé a été modifié depuis la signature.")
         if self.when:
             local = self.when.astimezone()
-            out.append(f"Date : {local:%d/%m/%Y %H:%M:%S}"
+            out.append(f"Le {local:%d/%m/%Y à %H h %M}"
                        + (" (horodatage certifié)" if self.timestamped
                           else " (horloge du signataire)"))
-        out += [f"Motif : {self.reason}"] * bool(self.reason)
-        out += [f"Lieu : {self.location}"] * bool(self.location)
+        out += [f"Motif {self.reason}"] * bool(self.reason)
+        out += [f"Lieu {self.location}"] * bool(self.location)
         if self.intact:
-            out.append(f"Document : {self.modification}")
-            out.append("Certificat : " + ("émis par une autorité de confiance" if self.trusted
+            out.append(f"Document {self.modification}")
+            out.append("Certificat " + ("émis par une autorité de confiance" if self.trusted
                                           else "non approuvé (auto-signé ou autorité inconnue)"))
         out.append("Révocation non vérifiée (aucune requête réseau).")
         return out
@@ -226,7 +226,7 @@ def verify(data: bytes, password: str | None = None,
         if reader.encrypted:
             reader.decrypt(password or "")
     except Exception as e:  # ex. chiffrement réécrit par MuPDF, que pyHanko ne lit pas
-        raise PdfError(f"Lecture des signatures impossible : {e}") from e
+        raise PdfError(f"Lecture des signatures impossible ({e})") from e
     roots = list(system_roots()) + [x509.Certificate.load(der) for der in trusted]
     out = []
     for sig in reader.embedded_signatures:

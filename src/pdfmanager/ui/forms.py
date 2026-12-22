@@ -27,7 +27,7 @@ class FormFiller(QObject):
         self.tab_actions = []
         for tool in FORM_TOOLS:
             a = window.annotator.actions[tool]
-            a.setToolTip(f"{tool.value} : tracer son cadre ; un clic sur un champ existant "
+            a.setToolTip(f"{tool.value}, tracer son cadre ; un clic sur un champ existant "
                          "propose de le supprimer")
             self.menu.addAction(a)
             self.tab_actions.append(a)
@@ -56,7 +56,7 @@ class FormFiller(QObject):
         choices: list[str] = []
         if kind == "combo":
             txt, ok = QInputDialog.getMultiLineText(self.window, tool.value,
-                                                    "Choix proposés (un par ligne) :")
+                                                    "Choix proposés (un par ligne)")
             choices = [c.strip() for c in txt.splitlines() if c.strip()]
             if not ok:
                 return
@@ -98,7 +98,7 @@ class FormFiller(QObject):
         if field.kind == "signature":
             self.window.signer.field_clicked(tab, field)
         elif field.kind == "button":
-            status.showMessage("Bouton de formulaire : ses actions (JavaScript) ne sont pas "
+            status.showMessage("Bouton de formulaire. Ses actions (JavaScript) ne sont pas "
                                "exécutées.", 6000)
         elif field.readonly:
             status.showMessage(f"Le champ « {field.name} » est en lecture seule.", 5000)

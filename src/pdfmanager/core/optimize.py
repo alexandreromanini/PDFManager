@@ -61,7 +61,7 @@ def make_pdfa(data: bytes, flavour: str = "2b") -> bytes:
         except pdfa.PdfaError as e:
             findings = [f"• {f.message}" for f in e.report.findings[:8]]
             more = len(e.report.findings) - len(findings)
-            raise PdfError("Le document ne peut pas être rendu conforme PDF/A :\n"
+            raise PdfError("Le document ne peut pas être rendu conforme PDF/A.\n"
                            + "\n".join(findings)
                            + (f"\n… et {more} autre(s) écart(s)." if more > 0 else "")) from e
     return out.getvalue()

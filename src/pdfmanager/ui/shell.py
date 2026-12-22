@@ -595,11 +595,11 @@ class Shell(QObject):
         paint = lambda: self._paint(self.text_swatches, w.editor.shown_color)  # noqa: E731
         w.editor.style_changed.connect(paint)
         paint()
-        p.hint("Modifier le texte : cliquez un paragraphe et corrigez-le directement sur la "
+        p.hint("Pour modifier le texte, cliquez un paragraphe et corrigez-le directement sur la "
                "page, puis cliquez à côté (Échap pour annuler). Seules les lignes changées "
                "sont réécrites, dans la police d'origine ou la même police installée sur "
                "l'ordinateur ; sinon une police proche, et vous êtes prévenu.")
-        p.hint("Ajouter du texte : tracez une bulle et écrivez dedans. Ensuite, glissez-la "
+        p.hint("Pour ajouter du texte, tracez une bulle et écrivez dedans. Ensuite, glissez-la "
                "pour la déplacer, tirez sa poignée pour l'élargir, cliquez dessus pour la "
                "modifier. Taille et couleur s'appliquent au texte sélectionné et aux "
                "suivants.")
@@ -661,9 +661,9 @@ class Shell(QObject):
         p = ToolPage(self, "Formulaires", "text-cursor-input")
         p.tiles(self._tool_tiles((Tool.SELECT, Tool.FIELD_TEXT, Tool.FIELD_CHECK,
                                   Tool.FIELD_COMBO, Tool.FIELD_SIGNATURE)))
-        p.hint("Remplir : cliquez dans un champ (surligné en bleu) avec l'outil Sélection et "
+        p.hint("Pour remplir, cliquez dans un champ (surligné en bleu) avec l'outil Sélection et "
                "écrivez directement ; Entrée valide, Tab passe au champ suivant.\n"
-               "Créer : choisissez un type de champ, puis tracez son cadre sur "
+               "Pour créer un champ, choisissez son type, puis tracez son cadre sur "
                "la page. Un simple clic sur un champ existant propose de le supprimer.")
         return p.finish()
 
@@ -744,7 +744,7 @@ class Shell(QObject):
         p = ToolPage(self, "Caviarder", "eraser")
         p.tiles(self._tool_tiles((Tool.SELECT, Tool.REDACT)))
         p.rows([w.editor.act_redact_search, w.editor.act_apply_redactions])
-        p.hint("Tracez les zones à masquer : elles restent modifiables jusqu'à « Appliquer "
+        p.hint("Tracez les zones à masquer. Elles restent modifiables jusqu'à « Appliquer "
                "les caviardages », qui retire définitivement le texte, les images et les "
                "tracés dessous.")
         p.section("Informations cachées")
@@ -934,8 +934,8 @@ def _when(path: Path) -> str:
     t = datetime.fromtimestamp(path.stat().st_mtime)
     days = (date.today() - t.date()).days
     if days == 0:
-        return f"Aujourd'hui, {t:%H:%M}"
+        return f"Aujourd'hui, {t:%H h %M}"
     if days == 1:
-        return f"Hier, {t:%H:%M}"
+        return f"Hier, {t:%H h %M}"
     year = f" {t.year}" if t.year != date.today().year else ""
     return f"{t.day} {MONTHS[t.month - 1]}{year}"

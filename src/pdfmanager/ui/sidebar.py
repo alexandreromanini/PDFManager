@@ -357,7 +357,7 @@ class SignaturesPanel(QTreeWidget):
         self.clear()
         self.statuses = statuses
         for st in statuses:
-            when = f" - {st.when.astimezone():%d/%m/%Y %H:%M}" if st.when else ""
+            when = f" - {st.when.astimezone():%d/%m/%Y à %H h %M}" if st.when else ""
             item = QTreeWidgetItem([f"{st.summary}\n    {st.signer}{when}"])
             item.setIcon(0, self.style().standardIcon(self.ICONS[st.level]))
             item.setData(0, Qt.ItemDataRole.UserRole, st)
